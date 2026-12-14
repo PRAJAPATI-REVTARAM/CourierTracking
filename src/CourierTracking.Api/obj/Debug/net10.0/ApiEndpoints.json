@@ -1,0 +1,3619 @@
+[
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuditEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuditEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/audit-logs/",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "from",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "category",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "action",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "entityType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "entityId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "userId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Audit entries, newest first. Dates are business-local days (Operations:TimeZone)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuditEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuditEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/audit-logs/export",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "from",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "category",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "action",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "entityType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "entityId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "userId",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "CSV of the filtered entries (oldest first), up to 10,000 rows."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuditEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuditEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/audit-logs/filters",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.AuditFiltersDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Actions and record types that can be filtered on."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuthEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuthEndpoints\u003Eb__1_0",
+    "RelativePath": "api/v1/auth/login",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.ApiLoginRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Authentication"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuthEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuthEndpoints\u003Eb__1_2",
+    "RelativePath": "api/v1/auth/logout",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.ApiRefreshRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Authentication"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.AuthEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapAuthEndpoints\u003Eb__1_1",
+    "RelativePath": "api/v1/auth/refresh",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.ApiRefreshRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Authentication"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_5",
+    "RelativePath": "api/v1/billing/quote",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.QuoteRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.QuoteDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Price a prospective booking (nothing is saved)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/billing/rate-cards",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.RateCardDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Rate cards by service and zone."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/billing/rate-cards",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.SaveRateCardRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.RateCardDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 201
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/billing/rate-cards/{id:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.SaveRateCardRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.RateCardDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/billing/settings",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.BillingSettingsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Tax, surcharges, COD fee and the company\u0027s invoice details."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/billing/settings",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.UpdateBillingSettingsRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.BillingSettingsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Update billing settings. New rates apply to bookings priced from now on."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BranchEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBranchEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/branches",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.BranchDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BranchEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBranchEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/branches",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateBranchRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BranchEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBranchEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/branches/{id:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Branch profile, staff, inventory by status and 30-day performance."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BranchEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBranchEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/branches/{id:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.UpdateBranchRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Edit a branch. The branch code cannot be changed."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BranchEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBranchEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/branches/{id:guid}/active",
+    "HttpMethod": "PATCH",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "active",
+        "Type": "System.Boolean",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_16",
+    "RelativePath": "api/v1/cod",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.CodListDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "COD collections: with agents (Collected), at the branch (Deposited), paid to senders (Remitted)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_17",
+    "RelativePath": "api/v1/cod/deposit",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CodDepositRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.BulkResultDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Confirm agents handed the cash in at the branch (all or nothing)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_18",
+    "RelativePath": "api/v1/cod/remit",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CodRemitRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.BulkResultDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Record the payout of deposited cash to senders, with the payment reference (all or nothing)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/customers/",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "type",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.PagedResult\u00601[[CourierTracking.Contracts.Api.CustomerListItemDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Customer accounts (status: Active, OnHold, Closed or all; open accounts by default). branchId=00000000-0000-0000-0000-000000000000 lists company-wide accounts."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/customers/",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerFormRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.CustomerDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 201
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Open an account. Staff and branch managers open accounts for their own branch."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/customers/{id:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.CustomerDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "The account with its addresses, contract rates, credit position and what the caller may change."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/customers/{id:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerFormRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Change the profile (send rowVersion). Administrators may also move the account to another branch."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_11",
+    "RelativePath": "api/v1/customers/{id:guid}/activity",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "take",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.CustomerActivityDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Account changes and notes, with the bookings, invoices and payments the caller can see, newest first."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_7",
+    "RelativePath": "api/v1/customers/{id:guid}/addresses",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerAddressRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.CustomerDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_8",
+    "RelativePath": "api/v1/customers/{id:guid}/addresses/{addressId:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "addressId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerAddressRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_9",
+    "RelativePath": "api/v1/customers/{id:guid}/addresses/{addressId:guid}",
+    "HttpMethod": "DELETE",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "addressId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_12",
+    "RelativePath": "api/v1/customers/{id:guid}/notes",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerNoteRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Add a note to the account\u0027s history (calls, agreements, complaints)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_10",
+    "RelativePath": "api/v1/customers/{id:guid}/rates",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerRateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Administrators: add or change the contract rate for a service and zone. Applies to bookings priced from now on."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_6",
+    "RelativePath": "api/v1/customers/{id:guid}/status",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerStatusRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Put on hold or release (administrators and the home branch\u0027s manager); close or reopen (administrators)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_5",
+    "RelativePath": "api/v1/customers/{id:guid}/terms",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CustomerTermsRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Administrators: credit limit (0 = pays as they book), payment terms and freight discount."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.CustomerEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapCustomerEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/customers/lookup",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "take",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.CustomerLookupDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Customers"
+    ],
+    "Summary": "Open accounts for the booking form, with the default sender details and available credit."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DashboardEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDashboardEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/dashboard",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "period",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "KPIs and analytics for a period (today, yesterday, last7, last30 or custom from/to), scoped to the caller\u0027s branch for branch managers."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_19",
+    "RelativePath": "api/v1/dashboard/billing",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "period",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Invoiced and collected in the period; outstanding, overdue, COD held and unbilled now."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DashboardEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDashboardEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/dashboard/trends",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "months",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Month-by-month bookings, deliveries, delivery success, SLA compliance, invoiced and collected (business time zone)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_9",
+    "RelativePath": "api/v1/invoices",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "customerId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.PagedResult\u00601[[CourierTracking.Contracts.Api.InvoiceListItemDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Invoices (status: open, overdue, Issued, PartiallyPaid, Paid, Void)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_12",
+    "RelativePath": "api/v1/invoices",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateInvoiceRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.InvoiceDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 201
+      }
+    ],
+    "Summary": "Issue an invoice for priced shipments of one branch and one customer."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_13",
+    "RelativePath": "api/v1/invoices/{id:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.InvoiceDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_14",
+    "RelativePath": "api/v1/invoices/{id:guid}/payments",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.RecordPaymentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.InvoiceDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Record a payment (staff), refund or adjustment (managers). Send a new IdempotencyKey per action; retries with the same key are not recorded twice."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_15",
+    "RelativePath": "api/v1/invoices/{id:guid}/void",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.VoidInvoiceRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.InvoiceDetailsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Void an invoice with no money held. Its shipments can then be repriced or invoiced again."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_10",
+    "RelativePath": "api/v1/invoices/export",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "CSV export of the filtered invoices (up to 10,000), for accounts and tax filing."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_11",
+    "RelativePath": "api/v1/invoices/uninvoiced",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "customerId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.UninvoicedShipmentDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Priced shipments not yet on an invoice (up to 200)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.LocationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapLocationEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/locations/cities",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "stateId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "includeInactive",
+        "Type": "System.Boolean",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.LocationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapLocationEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/locations/cities",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateCityRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.LocationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapLocationEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/locations/cities/{id:guid}/active",
+    "HttpMethod": "PATCH",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "active",
+        "Type": "System.Boolean",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.LocationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapLocationEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/locations/countries",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.LocationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapLocationEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/locations/states",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "countryId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_0",
+    "RelativePath": "api/v1/manifests/",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "direction",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Manifests leaving from or arriving at the caller\u0027s branch."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_2",
+    "RelativePath": "api/v1/manifests/",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateManifestRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Open a manifest from a branch to another branch or hub."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_3",
+    "RelativePath": "api/v1/manifests/{id:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_10",
+    "RelativePath": "api/v1/manifests/{id:guid}/cancel",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_4",
+    "RelativePath": "api/v1/manifests/{id:guid}/candidates",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Shipments at the origin branch that can be loaded."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_9",
+    "RelativePath": "api/v1/manifests/{id:guid}/close",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CloseManifestRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Close a dispatched manifest; unreceived shipments can be recorded as missing (Lost)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_7",
+    "RelativePath": "api/v1/manifests/{id:guid}/dispatch",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Dispatch the manifest; every shipment on it gets a dispatch event."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_5",
+    "RelativePath": "api/v1/manifests/{id:guid}/items",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ManifestScanRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Scan a shipment onto an open manifest."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_6",
+    "RelativePath": "api/v1/manifests/{id:guid}/items/{shipmentId:guid}",
+    "HttpMethod": "DELETE",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "shipmentId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_8",
+    "RelativePath": "api/v1/manifests/{id:guid}/receive",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ManifestScanRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Scan a shipment off a dispatched manifest at the destination."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapManifestEndpoints\u003Eb__1_1",
+    "RelativePath": "api/v1/manifests/destinations",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.BranchDirectoryDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Active branches and hubs that can receive a manifest (codes and names only)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMeEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/me/alerts",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.AlertsDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Counts of work waiting for the signed-in user (exceptions, delays, failed attempts, pickups, cash, invoices), within their scope."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMfa\u003Eb__1_0",
+    "RelativePath": "api/v1/me/mfa/",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Two-step verification"
+    ],
+    "Summary": "Whether two-step verification is on, how many recovery codes are left, and whether the account\u0027s role requires it."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMfa\u003Eb__1_3",
+    "RelativePath": "api/v1/me/mfa/disable",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.MfaCodeRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Two-step verification"
+    ],
+    "Summary": "Turn it off with a current code or a recovery code."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMfa\u003Eb__1_2",
+    "RelativePath": "api/v1/me/mfa/enable",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.MfaCodeRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Two-step verification"
+    ],
+    "Summary": "Confirm the first code from the app. Returns 10 one-time recovery codes, shown only now."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMfa\u003Eb__1_4",
+    "RelativePath": "api/v1/me/mfa/recovery-codes",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.MfaCodeRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Two-step verification"
+    ],
+    "Summary": "Replace the recovery codes (the old ones stop working). Needs an authenticator code."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMfa\u003Eb__1_1",
+    "RelativePath": "api/v1/me/mfa/setup",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Two-step verification"
+    ],
+    "Summary": "Start setup: a new secret for the authenticator app (shown as a QR code by the portal). Nothing changes until /enable."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMeEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/me/preferences",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.UserPreferencesDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "The signed-in user\u0027s display preferences (theme: light, dark or system)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.MeEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapMeEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/me/preferences",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.UpdatePreferencesRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Save the signed-in user\u0027s theme, so it follows them to other browsers."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/notifications/messages",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "channel",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "shipmentId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.NotificationMessagesDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "The outbox: pending, sent, failed (the failed queue), skipped and cancelled messages."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/notifications/messages/{id:guid}/attempts",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.NotificationAttemptDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_7",
+    "RelativePath": "api/v1/notifications/messages/{id:guid}/cancel",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_5",
+    "RelativePath": "api/v1/notifications/messages/{id:guid}/retry",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_6",
+    "RelativePath": "api/v1/notifications/messages/retry-failed",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.BulkResultDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_8",
+    "RelativePath": "api/v1/notifications/opt-outs",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.NotificationOptOutDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_9",
+    "RelativePath": "api/v1/notifications/opt-outs",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateOptOutRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "\u003C\u003Ef__AnonymousType1\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 201
+      }
+    ],
+    "Summary": "Stop messages to an email address or mobile number. Waiting messages to it are cancelled."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_10",
+    "RelativePath": "api/v1/notifications/opt-outs/{id:guid}",
+    "HttpMethod": "DELETE",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/notifications/templates",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.NotificationTemplatesDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "All templates, the allowed placeholders and which providers are configured (no credentials)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/notifications/templates/{id:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.SaveNotificationTemplateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/notifications/templates/preview",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.PreviewTemplateRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.PreviewTemplateDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Render a draft with sample values."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDeliveryEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/operations/deliveries/start-run",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.StartRunRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Assign an agent and send the selected shipments out for delivery, all or nothing."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDeliveryEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/operations/pickups/schedule",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.SchedulePickupsRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Assign pickup staff and a time to several bookings."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDeliveryEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/operations/queue",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "queue",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Pickup and delivery desk queues for the caller\u0027s branch (custody-based)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapDeliveryEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/operations/run-sheet",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "agentId",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "date",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Printable run sheet of an agent\u0027s delivery attempts on a day."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ReportEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapReportEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/reports/",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.ReportDefinitionDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Reports"
+    ],
+    "Summary": "The reports the caller may run, with the filters each one takes."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ReportEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapReportEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/reports/{kind}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "kind",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "From",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "To",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "BranchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ServiceType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PaymentMode",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "GroupBy",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Role",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "CodStatus",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ReturnReason",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "IncludeVoid",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Page",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "PageSize",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Reports"
+    ],
+    "Summary": "One page of a report. Dates are business-local days (yyyy-MM-dd); without dates, the last 30 days."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ReportEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapReportEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/reports/{kind}/export",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "kind",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "From",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "To",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "BranchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ServiceType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "PaymentMode",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "GroupBy",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "Role",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "CodStatus",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "ReturnReason",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "IncludeVoid",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "Page",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "PageSize",
+        "Type": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "format",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Tags": [
+      "Reports"
+    ],
+    "Summary": "Every matching row as csv, xlsx or pdf (format=\u2026). CSV and Excel up to 50,000 rows, PDF up to 5,000."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "ListAsync",
+    "RelativePath": "api/v1/shipments",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "serviceType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "delayed",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "sort",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "descending",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "page",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "pageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "customerId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Search, filter, sort and page shipments visible to the caller."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "CreateAsync",
+    "RelativePath": "api/v1/shipments",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentFormRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Book a shipment and allocate its tracking number."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "GetAsync",
+    "RelativePath": "api/v1/shipments/{id:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Full shipment details for staff, with permitted actions."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "UpdateAsync",
+    "RelativePath": "api/v1/shipments/{id:guid}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentFormRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Edit booking details (optimistic concurrency via rowVersion)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapShipmentEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/shipments/{id:guid}/assignment",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.AssignShipmentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "UpdateBranchAsync",
+    "RelativePath": "api/v1/shipments/{id:guid}/branch",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "CourierTracking.Contracts.Api.UpdateShipmentBranchRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "CancelAsync",
+    "RelativePath": "api/v1/shipments/{id:guid}/cancel",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CancelShipmentRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Cancel a shipment with an internal reason."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_6",
+    "RelativePath": "api/v1/shipments/{id:guid}/charges",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "The shipment\u0027s charges, tax and invoice, for its booking branch."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_7",
+    "RelativePath": "api/v1/shipments/{id:guid}/charges",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.AdjustChargesRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.ShipmentChargeDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Set additional charges and discount, each with a reason."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.BillingEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapBillingEndpoints\u003Eb__0_8",
+    "RelativePath": "api/v1/shipments/{id:guid}/charges/reprice",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.Api.ShipmentChargeDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Recalculate from the current rate card and settings, keeping manual adjustments."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ShipmentTransitionRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/dispatch",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentTransitionRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Dispatch for delivery by the same branch. Shipments for another branch go on a manifest."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.DeliveryFailureRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/failed-delivery",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.DeliveryFailureRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Close the open attempt as failed with a reason and optional next attempt date."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.HoldRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/hold",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.HoldRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Raise an exception: OnHold, AddressIssue, Damaged or Lost."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.NotificationEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapNotificationEndpoints\u003Eb__0_11",
+    "RelativePath": "api/v1/shipments/{id:guid}/notifications",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Customer messages for one shipment."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapShipmentEndpoints\u003Eb__0_8",
+    "RelativePath": "api/v1/shipments/{id:guid}/otp/resend",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Send a new delivery code to the recipient."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ShipmentTransitionRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/out-for-delivery",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentTransitionRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Send out with the assigned agent; opens a delivery attempt and issues a delivery code when required."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ShipmentTransitionRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/pickup",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentTransitionRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Confirm collection from the sender (idempotent)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.PickupFailureRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/pickup-failed",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.PickupFailureRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Record an unsuccessful pickup visit with a reason."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.PodRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/pod",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.PodRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Confirm delivery with proof (recipient, code, signature, photos, COD)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapPodFileEndpoints\u003Eb__2_2",
+    "RelativePath": "api/v1/shipments/{id:guid}/pod-files",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "kind",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "file",
+        "Type": "Microsoft.AspNetCore.Http.IFormFile",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Upload a signature or delivery photo (JPEG/PNG; metadata removed)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapPodFileEndpoints\u003Eb__2_0",
+    "RelativePath": "api/v1/shipments/{id:guid}/pod-files/{fileId:guid}",
+    "HttpMethod": "DELETE",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "fileId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.DeliveryEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapPodFileEndpoints\u003Eb__2_1",
+    "RelativePath": "api/v1/shipments/{id:guid}/pod-files/{fileId:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "fileId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ShipmentTransitionRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/receive",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentTransitionRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Scan a picked-up shipment in at the origin hub."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ResumeRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/resume",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ResumeRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Resolve the open exception and restore the previous status."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ShipmentTransitionRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/retry-delivery",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ShipmentTransitionRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Start another delivery attempt after a failed one (up to Delivery:MaxDeliveryAttempts)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.ReturnRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/return",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ReturnRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Start a return to origin."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints\u002B\u003C\u003Ec__DisplayClass1_0\u00601[[CourierTracking.Contracts.Api.CompleteReturnRequest, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+    "Method": "\u003CMapOperation\u003Eb__0",
+    "RelativePath": "api/v1/shipments/{id:guid}/return-complete",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CompleteReturnRequest",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Hand a returned shipment back to the sender at its origin branch."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.ShipmentEndpoints",
+    "Method": "ExportAsync",
+    "RelativePath": "api/v1/shipments/export",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "status",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "serviceType",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "from",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "to",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "delayed",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "sort",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "descending",
+        "Type": "System.Nullable\u00601[[System.Boolean, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      },
+      {
+        "Name": "ids",
+        "Type": "System.Guid[]",
+        "IsRequired": false
+      },
+      {
+        "Name": "customerId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "CSV export of the filtered (or selected) shipments, up to 10,000 rows."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_0",
+    "RelativePath": "api/v1/staff",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "search",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "role",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "branchId",
+        "Type": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Collections.Generic.List\u00601[[CourierTracking.Contracts.Api.StaffDto, CourierTracking.Contracts, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_2",
+    "RelativePath": "api/v1/staff",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.CreateStaffRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_3",
+    "RelativePath": "api/v1/staff/{id}",
+    "HttpMethod": "PUT",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.UpdateStaffRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Change a staff member\u0027s name, role or branch (blocked while they have active assignments)."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_4",
+    "RelativePath": "api/v1/staff/{id}/lock",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.SetStaffLockRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Lock (disable sign-in and revoke tokens) or unlock a staff account."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_5",
+    "RelativePath": "api/v1/staff/{id}/mfa/reset",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Remove two-step verification from an account (lost phone). The person is signed out and sets it up again."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_6",
+    "RelativePath": "api/v1/staff/{id}/reset-password",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.String",
+        "IsRequired": true
+      },
+      {
+        "Name": "r",
+        "Type": "CourierTracking.Contracts.Api.ResetStaffPasswordRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ],
+    "Summary": "Set a new temporary password and sign the user out everywhere."
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Endpoints.StaffEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffEndpoints\u003Eb__0_1",
+    "RelativePath": "api/v1/staff/assignment-options",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "branchId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Api.Tracking.PublicTrackingEndpoints",
+    "Method": "GetTrackingAsync",
+    "RelativePath": "api/v1/tracking/{trackingNumber}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "trackingNumber",
+        "Type": "System.String",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "CourierTracking.Contracts.PublicTrackingDto",
+        "MediaTypes": [
+          "application/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "application/problem\u002Bjson"
+        ],
+        "StatusCode": 400
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "application/problem\u002Bjson"
+        ],
+        "StatusCode": 404
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "application/problem\u002Bjson"
+        ],
+        "StatusCode": 429
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "application/problem\u002Bjson"
+        ],
+        "StatusCode": 503
+      }
+    ],
+    "Tags": [
+      "Public tracking"
+    ],
+    "EndpointName": "GetPublicTracking",
+    "Description": "Returns a public-safe view: status, city-level route, milestones and recorded events. Personal data, addresses and operator notes are never included. Rate limited per client, with an additional limit on not-found lookups to deter enumeration.",
+    "Summary": "Track a shipment by tracking number (anonymous)."
+  }
+]

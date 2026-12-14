@@ -1,0 +1,12 @@
+C:\Users\praja\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.12\build\..\_framework\blazor.server.js
+C:\Users\praja\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.12\build\..\_framework\blazor.web.js
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web\wwwroot\app.css
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web\wwwroot\css\portal.css
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web\wwwroot\js\portal.js
+C:\Users\praja\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.12\_framework\blazor.web.js
+C:\Users\praja\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.12\_framework\blazor.server.js
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web\wwwroot\css\tracking.css
+wwwroot\app.css
+wwwroot\css\portal.css
+wwwroot\css\tracking.css
+wwwroot\js\portal.js

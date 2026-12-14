@@ -1,0 +1,12 @@
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\bin\Debug\net10.0\CourierTracking.Domain.deps.json
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\bin\Debug\net10.0\CourierTracking.Domain.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\bin\Debug\net10.0\CourierTracking.Domain.pdb
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.AssemblyInfoInputs.cache
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.AssemblyInfo.cs
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.csproj.CoreCompileInputs.cache
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\refint\CourierTracking.Domain.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierTracking.Domain.pdb
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\ref\CourierTracking.Domain.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Domain\obj\Debug\net10.0\CourierT.571AE3E7.Up2Date

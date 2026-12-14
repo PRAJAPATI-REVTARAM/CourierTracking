@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "ozEz1j7aPRU=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\praja\\Downloads\\CourierTracking_Phase11_Customers_NET10\\CourierTracking\\src\\CourierTracking.Application\\CourierTracking.Application.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\praja\\.nuget\\packages\\fluentvalidation\\12.2.0\\fluentvalidation.12.2.0.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\microsoft.extensions.caching.abstractions\\10.0.16\\microsoft.extensions.caching.abstractions.10.0.16.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.16\\microsoft.extensions.dependencyinjection.abstractions.10.0.16.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\10.0.16\\microsoft.extensions.logging.abstractions.10.0.16.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\microsoft.extensions.options\\10.0.16\\microsoft.extensions.options.10.0.16.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\microsoft.extensions.primitives\\10.0.16\\microsoft.extensions.primitives.10.0.16.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\refit\\9.0.2\\refit.9.0.2.nupkg.sha512",
+    "C:\\Users\\praja\\.nuget\\packages\\system.threading.ratelimiting\\10.0.16\\system.threading.ratelimiting.10.0.16.nupkg.sha512"
+  ],
+  "logs": []
+}

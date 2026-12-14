@@ -1,0 +1,329 @@
+is_global = true
+build_property.RefitInternalNamespace = CourierTracking.Web
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = CourierTracking.Web
+build_property.RootNamespace = CourierTracking.Web
+build_property.ProjectDir = C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 10.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/praja/AppData/Roaming/SonarLint for Visual Studio/.global/csharp/SonarLint.xml]
+build_metadata.AdditionalFiles.TargetPath = 
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Layout/NavItem.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTmF2SXRlbS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Layout/NotificationBell.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTm90aWZpY2F0aW9uQmVsbC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Layout/PrintLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcUHJpbnRMYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/About.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBYm91dC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/AccessDenied.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY2Nlc3NEZW5pZWQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Account/AccountSecurity.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBY2NvdW50XEFjY291bnRTZWN1cml0eS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Billing/CodCollections.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCaWxsaW5nXENvZENvbGxlY3Rpb25zLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Billing/InvoiceDetails.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCaWxsaW5nXEludm9pY2VEZXRhaWxzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Billing/InvoicePrint.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCaWxsaW5nXEludm9pY2VQcmludC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Billing/Invoices.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCaWxsaW5nXEludm9pY2VzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Billing/NewInvoice.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCaWxsaW5nXE5ld0ludm9pY2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/BranchDetails.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCcmFuY2hEZXRhaWxzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Branches.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxCcmFuY2hlcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Customers/CustomerDetails.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxDdXN0b21lcnNcQ3VzdG9tZXJEZXRhaWxzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Customers/CustomerForm.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxDdXN0b21lcnNcQ3VzdG9tZXJGb3JtLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Customers/Customers.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxDdXN0b21lcnNcQ3VzdG9tZXJzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Dashboard.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxEYXNoYm9hcmQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Deliveries.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxEZWxpdmVyaWVzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/ManageShipment.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxNYW5hZ2VTaGlwbWVudC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/ManifestDetails.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxNYW5pZmVzdERldGFpbHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/ManifestPrint.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxNYW5pZmVzdFByaW50LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Manifests.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxNYW5pZmVzdHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Notifications/NotificationOutbox.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxOb3RpZmljYXRpb25zXE5vdGlmaWNhdGlvbk91dGJveC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Pickups.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxQaWNrdXBzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Reports/ReportPrint.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxSZXBvcnRzXFJlcG9ydFByaW50LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Reports/Reports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxSZXBvcnRzXFJlcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Reports/ReportView.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxSZXBvcnRzXFJlcG9ydFZpZXcucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/RunSheet.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxSdW5TaGVldC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Security/AuditLog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTZWN1cml0eVxBdWRpdExvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Settings/BillingSettingsPage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTZXR0aW5nc1xCaWxsaW5nU2V0dGluZ3NQYWdlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Settings/NotificationSettings.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTZXR0aW5nc1xOb3RpZmljYXRpb25TZXR0aW5ncy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/ShipmentForm.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTaGlwbWVudEZvcm0ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/ShipmentLabel.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTaGlwbWVudExhYmVsLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Shipments.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTaGlwbWVudHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Admin/Staff.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xBZG1pblxTdGFmZi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Contact.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xDb250YWN0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xFcnJvci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xIb21lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/LocationMasters.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2NhdGlvbk1hc3RlcnMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Login.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xMb2dpbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Public/Track.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xQdWJsaWNcVHJhY2sucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Pages/Services.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQYWdlc1xTZXJ2aWNlcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Barcode.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQmFyY29kZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/BarList.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQmFyTGlzdC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Charts/ChartTable.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQ2hhcnRzXENoYXJ0VGFibGUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Charts/ColumnChart.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQ2hhcnRzXENvbHVtbkNoYXJ0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Charts/LineChart.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQ2hhcnRzXExpbmVDaGFydC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/ConfirmDialog.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQ29uZmlybURpYWxvZy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/ContactFields.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcQ29udGFjdEZpZWxkcy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/EmptyState.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcRW1wdHlTdGF0ZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/FieldMessage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcRmllbGRNZXNzYWdlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/KpiCard.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcS3BpQ2FyZC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Notice.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcTm90aWNlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/PageHeader.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcUGFnZUhlYWRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Pager.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcUGFnZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/Skeleton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcU2tlbGV0b24ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/StatusBadge.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcU3RhdHVzQmFkZ2UucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/ToastHost.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcVG9hc3RIb3N0LnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Portal/TrendChart.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xQb3J0YWxcVHJlbmRDaGFydC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xSb3V0ZXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Shared/BrandMark.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQnJhbmRNYXJrLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Shared/CityPicker.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQ2l0eVBpY2tlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Shared/CustomerPicker.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcQ3VzdG9tZXJQaWNrZXIucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Shared/DateRangePicker.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcRGF0ZVJhbmdlUGlja2VyLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Shared/Icon.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xTaGFyZWRcSWNvbi5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingProgress.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1Byb2dyZXNzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingSearchBox.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1NlYXJjaEJveC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingSkeleton.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1NrZWxldG9uLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingStateMessage.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1N0YXRlTWVzc2FnZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingStatusBadge.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1N0YXR1c0JhZGdlLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingSummary.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1N1bW1hcnkucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/Tracking/TrackingTimeline.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xUcmFja2luZ1xUcmFja2luZ1RpbWVsaW5lLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/praja/Downloads/CourierTracking_Phase11_Customers_NET10/CourierTracking/src/CourierTracking.Web/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 

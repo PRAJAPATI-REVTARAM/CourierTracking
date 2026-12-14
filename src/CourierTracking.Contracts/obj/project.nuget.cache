@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "8ToCJKwEDLs=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\praja\\Downloads\\CourierTracking_Phase11_Customers_NET10\\CourierTracking\\src\\CourierTracking.Contracts\\CourierTracking.Contracts.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\praja\\.nuget\\packages\\refit\\9.0.2\\refit.9.0.2.nupkg.sha512"
+  ],
+  "logs": []
+}

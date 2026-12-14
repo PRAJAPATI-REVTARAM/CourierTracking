@@ -1,0 +1,13 @@
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\bin\Debug\net10.0\CourierTracking.Contracts.deps.json
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\bin\Debug\net10.0\CourierTracking.Contracts.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\bin\Debug\net10.0\CourierTracking.Contracts.pdb
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.csproj.AssemblyReference.cache
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.AssemblyInfoInputs.cache
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.AssemblyInfo.cs
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.csproj.CoreCompileInputs.cache
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\refint\CourierTracking.Contracts.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierTracking.Contracts.pdb
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\ref\CourierTracking.Contracts.dll
+C:\Users\praja\Downloads\CourierTracking_Phase11_Customers_NET10\CourierTracking\src\CourierTracking.Contracts\obj\Debug\net10.0\CourierT.2EAC41C3.Up2Date

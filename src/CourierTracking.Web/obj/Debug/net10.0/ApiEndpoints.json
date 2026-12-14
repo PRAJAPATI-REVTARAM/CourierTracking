@@ -1,0 +1,77 @@
+[
+  {
+    "ContainingType": "CourierTracking.Web.Services.StaffSignInEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffSignIn\u003Eb__1_0",
+    "RelativePath": "auth/login",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Web.Services.StaffSignInEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffSignIn\u003Eb__1_1",
+    "RelativePath": "auth/login/mfa",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Web.Services.StaffSignInEndpoints\u002B\u003C\u003Ec",
+    "Method": "\u003CMapStaffSignIn\u003Eb__1_2",
+    "RelativePath": "auth/logout",
+    "HttpMethod": "POST",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "CourierTracking.Web.Services.PodFileProxy",
+    "Method": "GetAsync",
+    "RelativePath": "portal/pod-files/{shipmentId:guid}/{fileId:guid}",
+    "HttpMethod": "GET",
+    "IsController": false,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "shipmentId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "fileId",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 200
+      }
+    ]
+  }
+]
