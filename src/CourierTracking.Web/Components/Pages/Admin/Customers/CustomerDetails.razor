@@ -1,0 +1,313 @@
+@page "/admin/customers/{Id:guid}"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+<PageTitle>@(c?.Name ?? "Customer") | CourierTracking</PageTitle>
+
+@if (loadProblem is not null)
+{
+    <PageHeader Title="Customer unavailable" Crumbs="@([("Customers", "/admin/customers"), ("Unavailable", null)])" />
+    <Notice Message="@loadProblem.Message"><a href="/admin/customers">Back to customers</a></Notice>
+}
+else if (c is null)
+{
+    <div class="panel"><Skeleton Rows="8" /></div>
+}
+else
+{
+    <PageHeader Title="@c.Name" Crumbs="@([("Customers", "/admin/customers"), (c.Code, null)])">
+        <SubContent>
+            <div class="header-meta">
+                <span class="badge badge-@CustomerText.StatusTone(c.Status)"><span class="badge-dot" aria-hidden="true"></span>@CustomerText.Status(c.Status)</span>
+                <span class="tag mono">@c.Code</span>
+                <span class="tag">@(c.Type == "Business" ? "Business" : "Individual")</span>
+                <span><Icon Name="building" Size="15" /> @(c.HomeBranchName ?? "Company-wide account")</span>
+            </div>
+            @if (c.StatusReason is not null) { <p class="page-sub">@(c.Status == "OnHold" ? "On hold" : "Closed"): @c.StatusReason</p> }
+        </SubContent>
+        <Actions>
+            @if (c.Can.EditProfile) { <a class="btn btn-ghost" href="/admin/customers/@Id/edit"><Icon Name="edit" Size="16" /> Edit</a> }
+            @if (c.Can.ChangeStatus && c.Status == "Active") { <button type="button" class="btn btn-ghost" @onclick='() => OpenStatus("OnHold")'><Icon Name="lock" Size="16" /> Put on hold</button> }
+            @if (c.Can.ChangeStatus && c.Status != "Active") { <button type="button" class="btn btn-ghost" @onclick='() => OpenStatus("Active")'><Icon Name="unlock" Size="16" /> @(c.Status == "Closed" ? "Reopen" : "Release hold")</button> }
+            @if (c.Can.CloseAccount) { <button type="button" class="btn btn-danger-ghost" @onclick='() => OpenStatus("Closed")'><Icon Name="cancel" Size="16" /> Close account</button> }
+            @if (c.Can.Book) { <a class="btn btn-primary" href="/admin/new?customer=@Id"><Icon Name="plus" Size="16" /> New booking</a> }
+        </Actions>
+    </PageHeader>
+
+    <Notice Message="@problem?.Message" />
+
+    <div class="kpi-grid">
+        <KpiCard Label="Outstanding" Value="@PortalText.Money(c.Credit.Outstanding)" IconName="wallet" Tone="@(c.Credit.Outstanding > 0 ? "warning" : "success")" Hint="@($"{c.Credit.OpenInvoices} unpaid invoice{(c.Credit.OpenInvoices == 1 ? "" : "s")}")" />
+        <KpiCard Label="Overdue" Value="@PortalText.Money(c.Credit.Overdue)" IconName="hourglass" Tone="@(c.Credit.Overdue > 0 ? "danger" : "neutral")" Hint="Past the due date" />
+        <KpiCard Label="Not yet invoiced" Value="@PortalText.Money(c.Credit.Uninvoiced)" IconName="receipt" Tone="neutral" Hint="Priced bookings, excluding to-pay" />
+        <KpiCard Label="@(c.Credit.CreditLimit > 0 ? "Credit available" : "Credit")" Value="@(c.Credit.Available is { } av ? PortalText.Money(av) : "Pays as booked")" IconName="shield"
+                 Tone="@(c.Credit.Available is { } a2 && a2 <= 0 ? "danger" : "info")" Hint="@(c.Credit.CreditLimit > 0 ? $"Limit {PortalText.Money(c.Credit.CreditLimit)}" : "No credit limit set")" />
+        <KpiCard Label="Shipments" Value="@PortalText.Number(c.Stats.Shipments)" IconName="package" Hint="@($"{c.Stats.Open} open · {c.Stats.Delivered} delivered")" />
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Customer sections" @onkeydown="TabKeyAsync">
+        @foreach (var (key, label) in Tabs)
+        {
+            <button type="button" role="tab" id="tab-@key" aria-controls="panel-@key" aria-selected="@(tab == key ? "true" : "false")" tabindex="@(tab == key ? "0" : "-1")"
+                    class="@(tab == key ? "on" : "")" @onclick="() => SelectTab(key)">@label</button>
+        }
+    </div>
+
+    <div role="tabpanel" id="panel-@tab" aria-labelledby="tab-@tab" class="tab-panel">
+        @switch (tab)
+        {
+            case "overview":
+                <div class="grid-2-1 align-start">
+                    <div class="stack">
+                        <section class="panel">
+                            <header class="panel-head"><h2>Details</h2></header>
+                            <dl class="facts">
+                                @if (c.Type == "Business") { <div><dt>Contact person</dt><dd>@(c.ContactPerson ?? "—")</dd></div> }
+                                <div><dt>Mobile</dt><dd>@CustomerText.Mobile(c.Mobile)</dd></div>
+                                <div><dt>Email</dt><dd>@(c.Email ?? "—")</dd></div>
+                                <div><dt>GSTIN</dt><dd class="mono">@(c.TaxId ?? "Unregistered")</dd></div>
+                                <div><dt>Managed by</dt><dd>@(c.HomeBranchName ?? "Company-wide")</dd></div>
+                                <div><dt>Account opened</dt><dd>@Time.Date(c.CreatedUtc)</dd></div>
+                                <div><dt>First booking</dt><dd>@(c.Stats.FirstBookingUtc is { } f ? Time.Date(f) : "—")</dd></div>
+                                <div><dt>Last booking</dt><dd>@(c.Stats.LastBookingUtc is { } l ? Time.Date(l) : "—")</dd></div>
+                                @if (c.Notes is not null) { <div class="span-all"><dt>Notes</dt><dd>@c.Notes</dd></div> }
+                            </dl>
+                        </section>
+                        <section class="panel">
+                            <header class="panel-head">
+                                <div><h2>Addresses</h2><p>The default address fills the sender on bookings and is printed on invoices.</p></div>
+                                @if (c.Can.EditProfile && c.Addresses.Count < 20) { <button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenAddress(null)"><Icon Name="plus" Size="15" /> Add address</button> }
+                            </header>
+                            @if (c.Addresses.Count == 0)
+                            {
+                                <EmptyState Title="No saved address" Text="Add one so bookings can fill in the sender automatically." IconName="map-pin" />
+                            }
+                            else
+                            {
+                                <ul class="address-list">
+                                    @foreach (var a in c.Addresses)
+                                    {
+                                        <li @key="a.Id">
+                                            <div>
+                                                <strong>@a.Label</strong>@if (a.IsDefault) { <span class="badge badge-info">Default</span> }
+                                                <p>@a.AddressLine1@(a.AddressLine2 is null ? "" : $", {a.AddressLine2}")<br />@a.City@(a.StateName is null ? "" : $", {a.StateName}") @a.PostalCode</p>
+                                                @if (a.ContactName is not null || a.Mobile is not null) { <small class="muted">@a.ContactName @CustomerText.Mobile(a.Mobile)</small> }
+                                            </div>
+                                            @if (c.Can.EditProfile)
+                                            {
+                                                <div class="row-actions">
+                                                    <button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenAddress(a)">Edit<span class="sr-only"> @a.Label</span></button>
+                                                    <button type="button" class="btn btn-danger-ghost btn-sm" @onclick="() => removing = a">Remove<span class="sr-only"> @a.Label</span></button>
+                                                </div>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </section>
+                    </div>
+                    <section class="panel">
+                        <header class="panel-head">
+                            <div><h2>Credit and terms</h2><p>Across all branches</p></div>
+                            @if (c.Can.EditTerms) { <button type="button" class="btn btn-ghost btn-sm" @onclick="OpenTerms"><Icon Name="edit" Size="15" /> Change</button> }
+                        </header>
+                        <dl class="facts facts-1">
+                            <div><dt>Credit limit</dt><dd>@(c.Credit.CreditLimit > 0 ? PortalText.Money(c.Credit.CreditLimit) : "None — pays as they book")</dd></div>
+                            <div><dt>Payment terms</dt><dd>@CustomerText.Terms(c.Credit.PaymentTermsDays, c.Credit.CompanyPaymentTermsDays)</dd></div>
+                            <div><dt>Freight discount</dt><dd>@(c.Credit.FreightDiscountPercent > 0 ? PortalText.Rate(c.Credit.FreightDiscountPercent) + " off the standard rate card" : "None")</dd></div>
+                            <div><dt>Contract rates</dt><dd>@(c.Rates.Count(r => r.IsActive) is var n && n > 0 ? $"{n} active (see Pricing)" : "None")</dd></div>
+                            <div><dt>Exposure</dt><dd>@PortalText.Money(c.Credit.Exposure) <small class="muted">owed + not yet invoiced</small></dd></div>
+                        </dl>
+                        @if (c.Credit.Available is { } left && left <= 0)
+                        {
+                            <p class="field-error">The account is at its credit limit. New bookings on credit are refused until a payment is recorded or the limit is raised; to-pay bookings are still accepted.</p>
+                        }
+                    </section>
+                </div>
+                break;
+
+            case "shipments":
+                <section class="panel table-panel">
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Customer shipments">
+                        <table class="table" aria-busy="@(listLoading ? "true" : "false")">
+                            <thead><tr><th scope="col">Tracking number</th><th scope="col">Booked</th><th scope="col">Receiver</th><th scope="col">Route</th><th scope="col">Service</th><th scope="col">Status</th></tr></thead>
+                            <tbody>
+                                @if (listLoading && shipments.Count == 0) { <tr><td colspan="6"><Skeleton Rows="4" /></td></tr> }
+                                @foreach (var s in shipments)
+                                {
+                                    <tr @key="s.Id">
+                                        <td><a class="mono strong" href="/admin/shipment/@s.Id">@s.TrackingNumber</a></td>
+                                        <td class="nowrap">@Time.Date(s.BookedUtc)</td>
+                                        <td>@s.ReceiverName</td>
+                                        <td>@s.OriginCity → @s.DestinationCity</td>
+                                        <td>@PortalText.Service(s.ServiceType)</td>
+                                        <td><StatusBadge Status="@s.Status" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (!listLoading && shipments.Count == 0) { <EmptyState Title="No shipments you can see" Text="Bookings for this account that your role can open are listed here." IconName="package" /> }
+                    </div>
+                    <Pager Page="listPage" PageSize="ListPageSize" Total="listTotal" PageChanged="GoToListPage" />
+                </section>
+                break;
+
+            case "invoices":
+                <section class="panel table-panel">
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Customer invoices">
+                        <table class="table" aria-busy="@(listLoading ? "true" : "false")">
+                            <thead><tr><th scope="col">Invoice</th><th scope="col">Status</th><th scope="col">Due</th><th scope="col" class="num">Shipments</th><th scope="col" class="num">Total</th><th scope="col" class="num">Balance</th></tr></thead>
+                            <tbody>
+                                @if (listLoading && invoices.Count == 0) { <tr><td colspan="6"><Skeleton Rows="4" /></td></tr> }
+                                @foreach (var i in invoices)
+                                {
+                                    <tr @key="i.Id">
+                                        <td><a class="mono strong" href="/admin/invoices/@i.Id">@i.Number</a><small class="cell-sub">Issued @PortalText.Date(i.IssueDate) · @i.BranchCode</small></td>
+                                        <td><span class="badge badge-@PortalText.InvoiceTone(i.Status, i.Overdue)"><span class="badge-dot" aria-hidden="true"></span>@(i.Overdue ? "Overdue" : PortalText.InvoiceStatus(i.Status))</span></td>
+                                        <td class="nowrap">@PortalText.Date(i.DueDate)</td>
+                                        <td class="num">@i.Shipments</td>
+                                        <td class="num nowrap">@PortalText.Money(i.Total)</td>
+                                        <td class="num nowrap">@(i.Status == "Void" ? "—" : PortalText.Money(i.Balance))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (!listLoading && invoices.Count == 0) { <EmptyState Title="No invoices" Text="@(isAdmin ? "No invoices have been issued to this account." : "No invoices from your branch for this account.")" IconName="receipt" /> }
+                    </div>
+                    <Pager Page="listPage" PageSize="ListPageSize" Total="listTotal" PageChanged="GoToListPage" />
+                    @if (c.Credit.Uninvoiced > 0 && c.Status != "Closed")
+                    {
+                        <p class="panel-foot"><a href="/admin/invoices/new?customer=@Id">Invoice this account's uninvoiced bookings</a></p>
+                    }
+                </section>
+                break;
+
+            case "pricing":
+                <section class="panel table-panel">
+                    <header class="panel-head">
+                        <div><h2>Contract rates</h2><p>An active contract rate replaces the standard rate card for this account's bookings in that service and zone. The account's freight discount does not apply on top of it.</p></div>
+                        @if (c.Can.EditPricing) { <button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenRate(null)"><Icon Name="plus" Size="15" /> Add rate</button> }
+                    </header>
+                    @if (c.Rates.Count == 0)
+                    {
+                        <EmptyState Title="No contract rates" Text="@(c.Credit.FreightDiscountPercent > 0 ? $"Bookings use the standard rate card less {PortalText.Rate(c.Credit.FreightDiscountPercent)}." : "Bookings use the standard rate card.")" IconName="calculator" />
+                    }
+                    else
+                    {
+                        <div class="table-scroll" tabindex="0" role="region" aria-label="Contract rates">
+                            <table class="table table-compact">
+                                <thead><tr><th scope="col">Service</th><th scope="col">Zone</th><th scope="col" class="num">Base</th><th scope="col" class="num">Each further step</th><th scope="col" class="num">Minimum</th><th scope="col" class="num">Standard base</th><th scope="col">Status</th>@if (c.Can.EditPricing) { <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th> }</tr></thead>
+                                <tbody>
+                                    @foreach (var r in c.Rates)
+                                    {
+                                        <tr @key="r.Id">
+                                            <td>@PortalText.Service(r.ServiceType)</td>
+                                            <td>@r.ZoneLabel</td>
+                                            <td class="num nowrap">@PortalText.Money(r.BasePrice)<small class="cell-sub">up to @PortalText.Weight(r.BaseWeightKg)</small></td>
+                                            <td class="num nowrap">@PortalText.Money(r.AdditionalStepPrice)<small class="cell-sub">per @PortalText.Weight(r.AdditionalWeightStepKg)</small></td>
+                                            <td class="num nowrap">@PortalText.Money(r.MinimumCharge)</td>
+                                            <td class="num nowrap">@(r.StandardBasePrice is { } sb ? PortalText.Money(sb) : "No card")</td>
+                                            <td><span class="badge @(r.IsActive ? "badge-success" : "badge-muted")"><span class="badge-dot"></span>@(r.IsActive ? "Active" : "Inactive")</span></td>
+                                            @if (c.Can.EditPricing) { <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenRate(r)">Edit<span class="sr-only"> @r.ServiceType @r.ZoneLabel rate</span></button></td> }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <p class="panel-foot muted">Rate changes apply to bookings priced from now on. Existing bookings keep their price until they are repriced from the shipment's charges panel.</p>
+                </section>
+                break;
+
+            default:
+                <div class="grid-2-1 align-start">
+                    <section class="panel">
+                        <header class="panel-head"><div><h2>History</h2><p>Account changes and notes, with the bookings, invoices and payments you can see. Newest first.</p></div></header>
+                        @if (activity is null) { <Skeleton Rows="5" /> }
+                        else if (activity.Count == 0) { <EmptyState Title="Nothing yet" IconName="clock" /> }
+                        else
+                        {
+                            <ol class="activity-list">
+                                @foreach (var a in activity)
+                                {
+                                    <li>
+                                        <span class="activity-icon" aria-hidden="true"><Icon Name="@CustomerText.ActivityIcon(a.Kind)" Size="15" /></span>
+                                        <div>
+                                            <p>@if (a.Link is not null) { <a href="@a.Link">@a.Summary</a> } else { @a.Summary }</p>
+                                            <small class="muted">@CustomerText.ActivityLabel(a.Kind) · @Time.DateTimeText(a.OccurredUtc)@(a.UserName is null ? "" : $" · {a.UserName}")</small>
+                                        </div>
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    </section>
+                    <section class="panel">
+                        <header class="panel-head"><div><h2>Add a note</h2><p>Calls, agreements, complaints. Notes cannot be edited or deleted.</p></div></header>
+                        <label>Note<textarea rows="4" maxlength="500" @bind="note" @bind:event="oninput" placeholder="e.g. Agreed weekly pickups on Mondays"></textarea></label>
+                        <div class="form-actions"><span class="muted">@note.Length / 500</span><button type="button" class="btn btn-primary" disabled="@(busy || note.Trim().Length == 0)" @onclick="AddNoteAsync">Add note</button></div>
+                    </section>
+                </div>
+                break;
+        }
+    </div>
+}
+
+<ConfirmDialog @bind-Open="statusOpen" Title="@StatusTitle" ConfirmText="@StatusConfirm" Danger="@(newStatus == "Closed")" Busy="busy"
+               CanConfirm="@(newStatus == "Active" || statusReason.Trim().Length >= 3)" OnConfirm="SaveStatusAsync">
+    <p>@StatusHelp</p>
+    @if (newStatus != "Active")
+    {
+        <label>Reason<textarea rows="2" maxlength="300" @bind="statusReason" @bind:event="oninput" placeholder="@(newStatus == "OnHold" ? "e.g. Cheque bounced" : "e.g. Business closed")"></textarea></label>
+    }
+    <Notice Message="@dialogProblem?.Message" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="termsOpen" Title="Credit and terms" ConfirmText="Save terms" Busy="busy" OnConfirm="SaveTermsAsync">
+    @if (c is not null)
+    {
+        <div class="grid-2">
+            <label>Credit limit (₹) <span class="opt">0 = pays as they book</span><input type="number" min="0" step="1000" @bind="termsLimit" inputmode="decimal" /></label>
+            <label>Payment terms (days) <span class="opt">empty = company standard (@c.Credit.CompanyPaymentTermsDays)</span><input type="number" min="0" max="180" @bind="termsDays" inputmode="numeric" /></label>
+            <label>Freight discount (%) <span class="opt">0–50, off the standard card</span><input type="number" min="0" max="50" step="0.5" @bind="termsDiscount" inputmode="decimal" /></label>
+        </div>
+        <p class="hint">A new limit applies to the next booking. Payment terms set the due date of invoices issued from now on; discounts apply to bookings priced from now on.</p>
+    }
+    <Notice Message="@dialogProblem?.Message" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="addressOpen" Title="@(editingAddress is null ? "Add address" : "Edit address")" ConfirmText="Save address" Busy="busy" Wide="true"
+               CanConfirm="@(addr.AddressLine1.Trim().Length > 0 && addr.CityId is not null && addr.PostalCode.Trim().Length > 0)" OnConfirm="SaveAddressAsync">
+    <div class="grid-2">
+        <label>Label <span class="opt">e.g. Warehouse</span><input @bind="addr.Label" maxlength="40" /></label>
+        <label>Contact name <span class="opt">optional</span><input @bind="addr.ContactName" maxlength="120" /></label>
+        <label>Mobile at this address <span class="opt">optional</span><input @bind="addr.Mobile" type="tel" maxlength="20" /></label>
+        <label class="check-field"><input type="checkbox" @bind="addr.IsDefault" /> Default address</label>
+        <label class="span-2">Address line 1<input @bind="addr.AddressLine1" @bind:event="oninput" maxlength="200" /></label>
+        <label class="span-2">Address line 2 <span class="opt">optional</span><input @bind="addr.AddressLine2" maxlength="200" /></label>
+        <div><CityPicker Label="City" @bind-CityId="addr.CityId" /></div>
+        <label>Postal code<input @bind="addr.PostalCode" @bind:event="oninput" maxlength="12" inputmode="numeric" /></label>
+    </div>
+    <Notice Message="@dialogProblem?.Message" />
+</ConfirmDialog>
+
+<ConfirmDialog Open="@(removing is not null)" OpenChanged="@(open => { if (!open) removing = null; })" Title="Remove this address?" ConfirmText="Remove address" Danger="true" Busy="busy" OnConfirm="RemoveAddressAsync">
+    <p>@removing?.Label: @removing?.AddressLine1, @removing?.City. Existing bookings and invoices keep the address they were made with.</p>
+    <Notice Message="@dialogProblem?.Message" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="rateOpen" Title="@(editingRate is null ? "Add contract rate" : "Edit contract rate")" ConfirmText="Save rate" Busy="busy" Wide="true" OnConfirm="SaveRateAsync">
+    <div class="grid-2">
+        <label>Service
+            <select @bind="rate.ServiceType" disabled="@(editingRate is not null)">@foreach (var v in Enum.GetNames<ServiceType>()) { <option value="@v">@PortalText.Service(v)</option> }</select>
+        </label>
+        <label>Zone
+            <select @bind="rate.Zone" disabled="@(editingRate is not null)">@foreach (var v in Enum.GetNames<PricingZone>()) { <option value="@v">@PortalText.Zone(v)</option> }</select>
+        </label>
+        <label>Base weight (kg)<input type="number" min="0.001" step="0.5" @bind="rate.BaseWeightKg" /></label>
+        <label>Base price (₹)<input type="number" min="0" step="1" @bind="rate.BasePrice" /></label>
+        <label>Each further step (kg)<input type="number" min="0.001" step="0.5" @bind="rate.StepKg" /></label>
+        <label>Price per step (₹)<input type="number" min="0" step="1" @bind="rate.StepPrice" /></label>
+        <label>Minimum charge (₹)<input type="number" min="0" step="1" @bind="rate.MinimumCharge" /></label>
+        <label class="check-field"><input type="checkbox" @bind="rate.IsActive" /> Active</label>
+    </div>
+    <p class="hint">Freight = base price up to the base weight, plus the step price for each started step above it, and never less than the minimum.</p>
+    <Notice Message="@dialogProblem?.Message" />
+</ConfirmDialog>

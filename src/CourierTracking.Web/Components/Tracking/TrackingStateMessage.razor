@@ -1,0 +1,20 @@
+<section class="track-card track-state tone-@Tone" role="@(Kind is TrackingViewKind.Unavailable or TrackingViewKind.RateLimited ? "alert" : "status")">
+    <span class="track-state-icon"><Icon Name="@IconName" Size="28" /></span>
+    <h2>@Title</h2>
+    <p>@Message</p>
+    @if (Kind is TrackingViewKind.NotFound or TrackingViewKind.InvalidNumber)
+    {
+        <ul class="track-tips">
+            <li>Tracking numbers look like <strong>CRX2026000001</strong> — 8 to 32 letters and digits.</li>
+            <li>Find it on your booking receipt, airway bill or confirmation message.</li>
+            <li>Newly booked shipments appear as soon as the booking is saved.</li>
+        </ul>
+    }
+    <div class="track-state-actions">
+        @if (Kind is TrackingViewKind.Unavailable or TrackingViewKind.RateLimited)
+        {
+            <button type="button" class="btn" @onclick="OnRetry"><Icon Name="refresh" Size="16" /> Try again</button>
+        }
+        <a class="btn btn-outline" href="/contact">Contact support</a>
+    </div>
+</section>

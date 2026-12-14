@@ -1,0 +1,34 @@
+@page "/admin/reports"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>Reports | CourierTracking</PageTitle>
+
+<PageHeader Title="Reports" Subtitle="@Subtitle" Crumbs="@([("Workspace", "/admin"), ("Reports", null)])" />
+
+<Notice Message="@problem?.Message" />
+
+@if (definitions is null && problem is null)
+{
+    <section class="panel"><Skeleton Rows="6" /></section>
+}
+else if (definitions is not null)
+{
+    @foreach (var group in definitions.GroupBy(d => d.Group))
+    {
+        <section class="report-group" aria-labelledby="@GroupId(group.Key)">
+            <h2 id="@GroupId(group.Key)" class="report-group-title"><Icon Name="@ReportFormat.GroupIcon(group.Key)" Size="16" /> @group.Key</h2>
+            <div class="report-cards">
+                @foreach (var d in group)
+                {
+                    <a class="report-card" href="/admin/reports/@d.Kind">
+                        <span class="report-card-title">@d.Title</span>
+                        <span class="report-card-text">@d.Description</span>
+                        <span class="report-card-meta">
+                            <Icon Name="@(d.DateBasis is null ? "clock" : "calendar")" Size="14" />
+                            @(d.DateBasis is null ? "Current position" : $"By {d.DateBasis.ToLowerInvariant()}")
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+}

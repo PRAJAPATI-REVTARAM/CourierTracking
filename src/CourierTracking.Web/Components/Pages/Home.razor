@@ -1,0 +1,159 @@
+@page "/"
+
+<PageTitle>Track Shipments | @Site.CompanyName</PageTitle>
+<HeadContent>
+    <meta name="description" content="Track your courier shipment by tracking number. Clear milestones, recorded checkpoints and live status updates." />
+</HeadContent>
+
+<section class="hero home-hero">
+    <div class="hero-content">
+        <div class="hero-kicker"><span class="pulse-dot"></span> THE SMARTER WAY TO SHIP</div>
+        <h1>Every delivery.<br /><span>Every detail.</span><br />One clear view.</h1>
+        <p>Stay connected to your shipment from pickup to delivery. Enter your tracking ID to see its current status and every recorded checkpoint.</p>
+        <div class="home-search">
+            <TrackingSearchBox OnSearch="Track" />
+        </div>
+        <div class="hero-foot">
+            <span><Icon Name="check-plain" Size="15" /> No account needed</span>
+            <span><Icon Name="shield" Size="15" /> Privacy-safe tracking</span>
+            <span><Icon Name="live" Size="15" /> Live status updates</span>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="parcel"><Icon Name="package" Size="64" StrokeWidth="1.4" /><small>IN TRANSIT</small></div>
+        <div class="floating-label label-one"><Icon Name="check-plain" Size="14" /> Shipment booked</div>
+        <div class="floating-label label-two"><Icon Name="truck" Size="14" /> Out for delivery</div>
+    </div>
+</section>
+
+<section class="home-section">
+    <div class="home-section-head">
+        <div class="eyebrow">HOW TRACKING WORKS</div>
+        <h2>From booking to doorstep in four clear milestones.</h2>
+    </div>
+    <ol class="home-journey">
+        <li><span><Icon Name="package" /></span><strong>Booked</strong><p>Your shipment is registered and a unique tracking number is issued.</p></li>
+        <li><span><Icon Name="pickup" /></span><strong>Picked up</strong><p>Our team collects the parcel and scans it into the network.</p></li>
+        <li><span><Icon Name="truck" /></span><strong>In transit</strong><p>The shipment moves through our hubs towards its destination city.</p></li>
+        <li><span><Icon Name="check" /></span><strong>Delivered</strong><p>The parcel is handed over and the delivery is confirmed.</p></li>
+    </ol>
+</section>
+
+<section class="home-section">
+    <div class="home-section-head split">
+        <div>
+            <div class="eyebrow">WHY @Site.CompanyName.ToUpperInvariant()</div>
+            <h2>Logistics, without the guesswork.</h2>
+            <p>Everything you need to stay informed about your shipments.</p>
+        </div>
+        <a class="text-link" href="/services">Explore our services <Icon Name="arrow-right" Size="16" /></a>
+    </div>
+    <div class="home-features">
+        <article class="track-card home-feature">
+            <span class="home-feature-icon"><Icon Name="live" /></span>
+            <h3>Live shipment visibility</h3>
+            <p>New checkpoints appear on the tracking page the moment they are recorded — no refreshing needed.</p>
+            <a href="/track">Track a shipment <Icon Name="arrow-right" Size="15" /></a>
+        </article>
+        <article class="track-card home-feature">
+            <span class="home-feature-icon"><Icon Name="route" /></span>
+            <h3>Clear delivery milestones</h3>
+            <p>A visual progress view and a complete, time-stamped history of every recorded event.</p>
+            <a href="/services">Our services <Icon Name="arrow-right" Size="15" /></a>
+        </article>
+        <article class="track-card home-feature">
+            <span class="home-feature-icon"><Icon Name="shield" /></span>
+            <h3>Privacy by design</h3>
+            <p>Public tracking shows milestones and city-level locations only — never names, addresses or phone numbers.</p>
+            <a href="/about">About us <Icon Name="arrow-right" Size="15" /></a>
+        </article>
+    </div>
+</section>
+
+@if (Site.Stats.Count > 0)
+{
+    <section class="home-stats" aria-label="Delivery statistics">
+        @foreach (var stat in Site.Stats)
+        {
+            <div><strong>@stat.Value</strong><span>@stat.Label</span></div>
+        }
+    </section>
+}
+
+@if (Site.CoverageCities.Count > 0)
+{
+    <section class="home-section">
+        <div class="home-coverage track-card">
+            <div>
+                <div class="eyebrow">SERVICE COVERAGE</div>
+                <h2>Where we deliver</h2>
+                <p>Our branch network currently serves the following cities. Contact us to confirm serviceability for other locations.</p>
+            </div>
+            <ul class="home-cities">
+                @foreach (var city in Site.CoverageCities)
+                {
+                    <li><Icon Name="map-pin" Size="15" /> @city</li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@if (Site.Testimonials.Count > 0)
+{
+    <section class="home-section">
+        <div class="home-section-head">
+            <div class="eyebrow">CUSTOMER STORIES</div>
+            <h2>Trusted by people who ship with us.</h2>
+        </div>
+        <div class="home-testimonials">
+            @foreach (var t in Site.Testimonials)
+            {
+                <figure class="track-card home-testimonial">
+                    <Icon Name="quote" Size="22" Class="home-quote-icon" />
+                    <blockquote>@t.Quote</blockquote>
+                    <figcaption><strong>@t.Author</strong><span>@t.Role</span></figcaption>
+                </figure>
+            }
+        </div>
+    </section>
+}
+
+<section class="home-section">
+    <div class="home-section-head">
+        <div class="eyebrow">FREQUENTLY ASKED QUESTIONS</div>
+        <h2>Tracking questions, answered.</h2>
+    </div>
+    <div class="home-faq">
+        <details>
+            <summary>Where do I find my tracking number? <Icon Name="chevron-down" Size="18" /></summary>
+            <p>It is printed on your booking receipt and airway bill, and included in your booking confirmation. Tracking numbers look like CRX2026000001.</p>
+        </details>
+        <details>
+            <summary>How often is tracking updated? <Icon Name="chevron-down" Size="18" /></summary>
+            <p>Tracking updates whenever our team records a checkpoint — at booking, pickup, dispatch, out-for-delivery and delivery. If you keep the tracking page open, new events appear automatically.</p>
+        </details>
+        <details>
+            <summary>Why can't I see the exact location of the vehicle? <Icon Name="chevron-down" Size="18" /></summary>
+            <p>Tracking shows the last recorded checkpoint and its location, not live GPS. We only show information that has actually been recorded for your shipment.</p>
+        </details>
+        <details>
+            <summary>Why doesn't tracking show names or addresses? <Icon Name="chevron-down" Size="18" /></summary>
+            <p>Anyone with a tracking number can view public tracking, so we deliberately never show sender or recipient names, addresses, phone numbers or signatures.</p>
+        </details>
+        <details>
+            <summary>My tracking number isn't found. What should I do? <Icon Name="chevron-down" Size="18" /></summary>
+            <p>Check that the number is complete — spaces and hyphens are ignored. If it still isn't found, contact our support team with your booking details.</p>
+        </details>
+    </div>
+</section>
+
+<section class="cta-banner">
+    <div>
+        <div class="eyebrow">NEED ASSISTANCE?</div>
+        <h2>We're here to help you move forward.</h2>
+        <p>Have a shipment question or need help getting started?</p>
+    </div>
+    <a class="btn btn-white" href="/contact">Contact our team <Icon Name="arrow-right" Size="16" /></a>
+</section>

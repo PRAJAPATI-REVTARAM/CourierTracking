@@ -1,0 +1,19 @@
+<header class="page-header">
+    <div>
+        @if (Crumbs.Count > 0)
+        {
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <ol>
+                    @foreach (var (label, href) in Crumbs)
+                    {
+                        <li>@if (href is null) { <span aria-current="page">@label</span> } else { <a href="@href">@label</a> }</li>
+                    }
+                </ol>
+            </nav>
+        }
+        <h1 tabindex="-1">@Title</h1>
+        @if (Subtitle is not null) { <p class="page-sub">@Subtitle</p> }
+        @SubContent
+    </div>
+    @if (Actions is not null) { <div class="page-actions">@Actions</div> }
+</header>

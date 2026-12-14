@@ -1,0 +1,74 @@
+@page "/admin/customers"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+@implements IDisposable
+<PageTitle>Customers | CourierTracking</PageTitle>
+
+<PageHeader Title="Customers" Subtitle="@(isAdmin ? "Customer accounts across all branches." : "Accounts managed by your branch, and company-wide accounts.")"
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Customers", null)])">
+    <Actions>
+        <a class="btn btn-primary" href="/admin/customers/new"><Icon Name="plus" Size="16" /> New customer</a>
+    </Actions>
+</PageHeader>
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Account status">
+        @foreach (var (code, label) in Statuses)
+        {
+            <button type="button" class="@(status == code ? "on" : "")" aria-pressed="@(status == code ? "true" : "false")" @onclick="() => SetStatus(code)">@label</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <span class="input-icon"><Icon Name="search" Size="16" />
+            <input type="search" aria-label="Search customers" placeholder="Name, account code, mobile or GSTIN" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+        </span>
+        <select aria-label="Customer type" @bind="type" @bind:after="FiltersChanged">
+            <option value="">All types</option>
+            <option value="Business">Business</option>
+            <option value="Individual">Individual</option>
+        </select>
+        @if (isAdmin && branches.Count > 0)
+        {
+            <select aria-label="Managing branch" @bind="branchId" @bind:after="FiltersChanged">
+                <option value="">All branches</option>
+                <option value="@Guid.Empty">Company-wide accounts</option>
+                @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+            </select>
+        }
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Customer accounts">
+        <table class="table" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr><th scope="col">Customer</th><th scope="col">Contact</th><th scope="col">Managed by</th><th scope="col">Status</th><th scope="col" class="num">Credit limit</th><th scope="col" class="num">Outstanding</th><th scope="col" class="num">Shipments</th><th scope="col">Last booking</th></tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="8"><Skeleton Rows="5" /></td></tr>
+                }
+                @foreach (var c in items)
+                {
+                    <tr @key="c.Id">
+                        <td><a class="strong" href="/admin/customers/@c.Id">@c.Name</a><small class="cell-sub"><span class="mono">@c.Code</span> · @(c.Type == "Business" ? "Business" : "Individual")@(c.City is null ? "" : $" · {c.City}")</small></td>
+                        <td>@(c.ContactPerson ?? "—")<small class="cell-sub">@CustomerText.Mobile(c.Mobile)</small></td>
+                        <td>@(c.HomeBranchName ?? "Company-wide")</td>
+                        <td><span class="badge badge-@CustomerText.StatusTone(c.Status)"><span class="badge-dot" aria-hidden="true"></span>@CustomerText.Status(c.Status)</span></td>
+                        <td class="num nowrap">@(c.CreditLimit > 0 ? PortalText.Money(c.CreditLimit) : "Pays as booked")</td>
+                        <td class="num nowrap @(c.CreditLimit > 0 && c.Outstanding > c.CreditLimit ? "text-danger" : "")">@PortalText.Money(c.Outstanding)</td>
+                        <td class="num">@PortalText.Number(c.Shipments)</td>
+                        <td class="nowrap">@(c.LastBookingUtc is { } last ? Time.Date(last) : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No customer accounts found" Text="@(ActiveFilters ? "Try different filters." : "Open an account for customers who book regularly, need credit or have agreed rates.")" IconName="users" />
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" PageChanged="GoToPage" />
+</section>

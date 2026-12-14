@@ -1,0 +1,90 @@
+@page "/admin/audit"
+@attribute [Authorize(Roles = "Admin")]
+@implements IDisposable
+<PageTitle>Audit log | CourierTracking</PageTitle>
+
+<PageHeader Title="Audit log" Subtitle="Who changed what, and every sign-in. Entries cannot be edited or deleted."
+            Crumbs="@([("Workspace", "/admin"), ("Audit log", null)])">
+    <Actions>
+        <button type="button" class="btn btn-ghost" @onclick="ExportAsync" disabled="@(exporting || total == 0)"><Icon Name="download" Size="16" /> Export CSV</button>
+    </Actions>
+</PageHeader>
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Category">
+        @foreach (var (code, label) in Categories)
+        {
+            <button type="button" class="@(category == code ? "on" : "")" aria-pressed="@(category == code ? "true" : "false")" @onclick="() => SetCategory(code)">@label</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <span class="input-icon"><Icon Name="search" Size="16" />
+            <input type="search" aria-label="Search the audit log" placeholder="User, record, IP address or trace id" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+        </span>
+        <DateRangePicker Label="When" Inline="true" From="from" To="to" Today="Time.Today" OnChange="RangeChanged" />
+        <select aria-label="Action" @bind="action" @bind:after="FiltersChanged">
+            <option value="">All actions</option>
+            @foreach (var a in filters.Actions) { <option value="@a">@PortalText.AuditAction(a)</option> }
+        </select>
+        <select aria-label="Record type" @bind="entityType" @bind:after="FiltersChanged">
+            <option value="">All records</option>
+            @foreach (var t in filters.EntityTypes) { <option value="@t">@PortalText.AuditEntity(t)</option> }
+        </select>
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Audit entries">
+        <table class="table audit-table" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Details</th><th scope="col">From</th></tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="6"><Skeleton Rows="6" /></td></tr>
+                }
+                @foreach (var e in items)
+                {
+                    <tr @key="e.Id">
+                        <td class="nowrap">@Time.DateTimeText(e.OccurredUtc)</td>
+                        <td>@(e.UserName ?? "Unknown account")</td>
+                        <td><span class="badge badge-@Tone(e)"><span class="badge-dot" aria-hidden="true"></span>@PortalText.AuditAction(e.Action)</span></td>
+                        <td>
+                            @if (e.EntityType is not null)
+                            {
+                                <span class="cell-sub">@PortalText.AuditEntity(e.EntityType)</span>
+                                <span class="strong">@(e.EntityLabel ?? e.EntityId)</span>
+                            }
+                            else { <span class="muted">—</span> }
+                        </td>
+                        <td>
+                            @if (e.Summary is not null) { <div>@e.Summary</div> }
+                            @if (e.Changes.Count > 0)
+                            {
+                                <details class="audit-changes">
+                                    <summary>@e.Changes.Count @(e.Changes.Count == 1 ? "value" : "values")</summary>
+                                    <dl>
+                                        @foreach (var c in e.Changes)
+                                        {
+                                            <dt>@PortalText.AuditProperty(c.Property)</dt>
+                                            <dd>@if (c.Old is not null) { <del>@c.Old</del> <span aria-hidden="true">→</span> <span class="sr-only">changed to</span> }<ins>@(c.New ?? "(empty)")</ins></dd>
+                                        }
+                                    </dl>
+                                </details>
+                            }
+                        </td>
+                        <td class="nowrap"><span class="mono">@(e.IpAddress ?? "—")</span>@if (e.CorrelationId is not null) { <small class="cell-sub mono" title="Trace id: matches the server log lines">@e.CorrelationId[..Math.Min(12, e.CorrelationId.Length)]</small> }</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No audit entries" Text="@(ActiveFilters ? "Try different filters or dates." : "Entries appear as people sign in and change records.")" IconName="shield" />
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" PageChanged="GoToPage" />
+</section>

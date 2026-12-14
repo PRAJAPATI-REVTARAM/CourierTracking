@@ -1,0 +1,20 @@
+@page "/login"
+@page "/login/mfa"
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Components
+<PageTitle>Staff Login | CourierTracking</PageTitle>
+<section class="login-layout"><div class="login-intro"><div class="eyebrow">COURIERTRACKING WORKSPACE</div><h1>Run operations<br/><span>with confidence.</span></h1><p>A dedicated space to book shipments, monitor progress, and keep every milestone organized.</p><div class="login-feature">✓ Secure staff access</div><div class="login-feature">✓ Shipment operations</div><div class="login-feature">✓ Clear tracking history</div></div><div class="card login"><div class="eyebrow">STAFF PORTAL</div><h2>@(IsMfaStep ? "Two-step verification" : "Welcome back")</h2><p>@(IsMfaStep ? "One more step to confirm it is you." : "Sign in to your operations workspace.")</p>@if (Message is not null) { <div class="auth-alert" role="alert">@Message</div> }@if (IsMfaStep)
+{
+    <form method="post" action="/auth/login/mfa" data-enhance="false">
+        <AntiforgeryToken/>
+        <label>Verification code<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="11" required autofocus aria-describedby="mfa-help" /></label>
+        <small id="mfa-help">Open your authenticator app and enter the current code. Lost your phone? Enter one of your recovery codes instead.</small>
+        <button class="btn full-width" type="submit">Verify and sign in →</button>
+    </form>
+    <a class="small" href="/login">Use a different account</a>
+}
+else
+{
+    <form method="post" action="/auth/login" data-enhance="false"><AntiforgeryToken/><label>Email address<input type="email" name="email" autocomplete="username" placeholder="name@company.com" required /></label><label>Password<input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required /></label><button class="btn full-width" type="submit">Sign in securely →</button></form>
+}
+<small>Accounts are provisioned by an administrator.</small></div></section>

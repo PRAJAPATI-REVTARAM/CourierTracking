@@ -1,0 +1,130 @@
+@page "/admin/shipment/{Id:guid}/label"
+@layout CourierTracking.Web.Components.Layout.PrintLayout
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff,DeliveryAgent")]
+<PageTitle>@(s is null ? "Label" : $"{(Awb ? "Airway bill" : "Label")} {s.TrackingNumber}")</PageTitle>
+
+<div class="print-toolbar no-print">
+    <a class="btn btn-ghost btn-sm" href="/admin/shipment/@Id"><Icon Name="chevron-left" Size="15" /> Back to shipment</a>
+    <div class="segmented" role="radiogroup" aria-label="Document">
+        <a role="radio" aria-checked="@(!Awb ? "true" : "false")" class="@(!Awb ? "on" : "")" href="/admin/shipment/@Id/label">Label 4×6 in</a>
+        <a role="radio" aria-checked="@(Awb ? "true" : "false")" class="@(Awb ? "on" : "")" href="/admin/shipment/@Id/label?format=awb">Airway bill A4</a>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Print" disabled="@(s is null)"><Icon Name="printer" Size="15" /> Print or save as PDF</button>
+</div>
+
+@if (problem is not null)
+{
+    <div class="print-message"><Notice Message="@problem.Message" /></div>
+}
+else if (s is null)
+{
+    <div class="print-message"><Skeleton Rows="6" /></div>
+}
+else if (!Awb)
+{
+    <style>@@page { size: 4in 6in; margin: 0; }</style>
+    <article class="label">
+        <header class="label-head">
+            <strong>@Site.Value.CompanyName</strong>
+            <span class="label-service">@PortalText.Service(s.ServiceType).ToUpperInvariant()</span>
+        </header>
+        <section class="label-barcode">
+            <Barcode Value="@s.TrackingNumber" Height="46" />
+            <span class="mono">@s.TrackingNumber</span>
+        </section>
+        <section class="label-to">
+            <span class="label-cap">DELIVER TO</span>
+            <strong>@s.Receiver.Name</strong>
+            @if (s.Receiver.Company is not null) { <span>@s.Receiver.Company</span> }
+            <span>@s.Receiver.AddressLine1</span>
+            @if (s.Receiver.AddressLine2 is not null) { <span>@s.Receiver.AddressLine2</span> }
+            <span class="label-city">@s.DestinationCity @s.Receiver.PostalCode</span>
+            @if (s.Receiver.Mobile.Length > 0) { <span>Ph: @s.Receiver.Mobile</span> }
+        </section>
+        <section class="label-grid">
+            <div><span class="label-cap">FROM</span><strong>@s.Sender.Name</strong><span>@s.OriginCity @s.Sender.PostalCode</span></div>
+            <div><span class="label-cap">PIECES</span><strong>@s.Package.Count</strong></div>
+            <div><span class="label-cap">WEIGHT</span><strong>@PortalText.RecordedWeight(s.Package.ChargeableWeightKg)</strong></div>
+            <div><span class="label-cap">BOOKED</span><strong>@Time.Date(s.BookedUtc)</strong></div>
+            <div><span class="label-cap">BRANCH</span><strong>@(BranchCode ?? "—")</strong></div>
+            <div><span class="label-cap">MODE</span><strong>@s.TransportMode</strong></div>
+        </section>
+        @if (s.PaymentMode == "CashOnDelivery")
+        {
+            <section class="label-cod"><span>COLLECT CASH ON DELIVERY</span><strong>@PortalText.Money(s.CodAmount)</strong></section>
+        }
+        else if (s.PaymentMode == "ToPay")
+        {
+            <section class="label-cod label-topay"><span>TO PAY: FREIGHT PAYABLE BY RECEIVER</span></section>
+        }
+        <footer class="label-foot">
+            @if (s.Package.IsFragile) { <strong class="label-fragile">FRAGILE</strong> }
+            @if (s.ReferenceNumber is not null) { <span>Ref: @s.ReferenceNumber</span> }
+            <span>Track online with the number above</span>
+        </footer>
+    </article>
+}
+else
+{
+    <style>@@page { size: A4; margin: 12mm; }</style>
+    <article class="awb">
+        <header class="awb-head">
+            <div><strong class="awb-company">@Site.Value.CompanyName</strong><span>Airway bill · consignment note</span></div>
+            <div class="awb-code"><Barcode Value="@s.TrackingNumber" Height="40" /><span class="mono">@s.TrackingNumber</span></div>
+        </header>
+        <table class="awb-table">
+            <tr>
+                <td><span class="label-cap">Booked</span>@Time.DateTimeText(s.BookedUtc)</td>
+                <td><span class="label-cap">Service</span>@PortalText.Service(s.ServiceType) · @s.ShipmentType · @s.TransportMode</td>
+                <td><span class="label-cap">Origin branch</span>@(s.BranchName ?? "Central")</td>
+                <td><span class="label-cap">Expected delivery</span>@PortalText.Date(s.ExpectedDeliveryDate)</td>
+            </tr>
+        </table>
+        <div class="awb-parties">
+            @foreach (var (title, c, city) in new[] { ("Shipper", s.Sender, s.OriginCity), ("Consignee", s.Receiver, s.DestinationCity) })
+            {
+                <section>
+                    <span class="label-cap">@title</span>
+                    <strong>@c.Name</strong>
+                    @if (c.Company is not null) { <span>@c.Company</span> }
+                    <span>@c.AddressLine1</span>
+                    @if (c.AddressLine2 is not null) { <span>@c.AddressLine2</span> }
+                    <span>@city @c.PostalCode</span>
+                    <span>Ph: @(c.Mobile.Length > 0 ? c.Mobile : "—")</span>
+                    @if (c.Email is not null) { <span>@c.Email</span> }
+                </section>
+            }
+        </div>
+        <table class="awb-table">
+            <thead><tr><th>Contents</th><th>Pieces</th><th>Actual wt</th><th>Dimensions / piece</th><th>Volumetric wt</th><th>Chargeable wt</th><th>Declared value</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>@s.Package.PackageType@(s.Package.Description is null ? "" : $" · {s.Package.Description}")@(s.Package.IsFragile ? " · FRAGILE" : "")</td>
+                    <td>@s.Package.Count</td>
+                    <td>@PortalText.RecordedWeight(s.Package.ActualWeightKg)</td>
+                    <td>@(s.Package.LengthCm is null ? "—" : $"{s.Package.LengthCm:0.#}×{s.Package.WidthCm:0.#}×{s.Package.HeightCm:0.#} cm")</td>
+                    <td>@PortalText.RecordedWeight(s.Package.VolumetricWeightKg)</td>
+                    <td><strong>@PortalText.RecordedWeight(s.Package.ChargeableWeightKg)</strong></td>
+                    <td>@PortalText.Money(s.Package.DeclaredValue)</td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="awb-table">
+            <tr>
+                <td><span class="label-cap">Payment</span>@PortalText.Payment(s.PaymentMode)</td>
+                <td><span class="label-cap">COD amount</span>@(s.PaymentMode == "CashOnDelivery" ? PortalText.Money(s.CodAmount) : "—")</td>
+                <td><span class="label-cap">Customer reference</span>@(s.ReferenceNumber ?? "—")</td>
+            </tr>
+            @if (s.Package.SpecialInstructions is not null)
+            {
+                <tr><td colspan="3"><span class="label-cap">Handling instructions</span>@s.Package.SpecialInstructions</td></tr>
+            }
+        </table>
+        <div class="awb-sign">
+            <div><span>Shipper's signature</span></div>
+            <div><span>Received by (courier) · date &amp; time</span></div>
+            <div><span>Consignee's signature · date &amp; time</span></div>
+        </div>
+        <p class="awb-note">Freight charges and taxes are shown on the invoice. Printed @Time.DateTimeText(DateTime.UtcNow).</p>
+    </article>
+}

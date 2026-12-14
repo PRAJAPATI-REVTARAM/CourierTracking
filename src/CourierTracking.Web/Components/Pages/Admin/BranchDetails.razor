@@ -1,0 +1,78 @@
+@page "/admin/branches/{Id:guid}"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>@(d?.Branch.Code ?? "Branch") | CourierTracking</PageTitle>
+
+@if (problem is not null)
+{
+    <PageHeader Title="Branch unavailable" Crumbs="@([("Branches", "/admin/branches"), ("Unavailable", null)])" />
+    <Notice Message="@problem.Message"><a href="/admin/branches">Back to branches</a></Notice>
+}
+else if (d is null)
+{
+    <div class="panel"><Skeleton Rows="6" /></div>
+}
+else
+{
+    var b = d.Branch;
+    <PageHeader Title="@($"{b.Code} · {b.Name}")" Crumbs="@([("Branches", "/admin/branches"), (b.Code, null)])">
+        <SubContent>
+            <div class="header-meta">
+                <span class="badge @(b.IsActive ? "badge-success" : "badge-muted")"><span class="badge-dot"></span>@(b.IsActive ? "Active" : "Inactive")</span>
+                <span class="tag">@PortalText.BranchType(b.Type)</span>
+                <span><Icon Name="map-pin" Size="15" /> @b.City</span>
+            </div>
+        </SubContent>
+        <Actions>
+            <a class="btn btn-ghost" href="/admin/shipments?branchId=@b.Id"><Icon Name="list" Size="16" /> Shipments</a>
+        </Actions>
+    </PageHeader>
+
+    <h2 class="section-title">Last 30 days</h2>
+    <div class="kpi-grid">
+        <KpiCard Label="Booked" Value="@PortalText.Number(d.Last30Days.Booked)" IconName="plus" Tone="info" />
+        <KpiCard Label="Delivered" Value="@PortalText.Number(d.Last30Days.Delivered)" IconName="check" Tone="success" />
+        <KpiCard Label="Active now" Value="@PortalText.Number(d.Last30Days.Active)" IconName="route" />
+        <KpiCard Label="Overdue now" Value="@PortalText.Number(d.Last30Days.Delayed)" IconName="hourglass" Tone="@(d.Last30Days.Delayed > 0 ? "danger" : "neutral")" />
+        <KpiCard Label="Delivered on time" Value="@PortalText.Percent(d.Last30Days.DeliveredOnTimeRate)" IconName="shield" Tone="success" />
+        <KpiCard Label="Average delivery time" Value="@(d.AverageDeliveryHours30Days is { } h ? $"{h:0.#} h" : "—")" IconName="clock" />
+    </div>
+
+    <div class="grid-2-1 align-start">
+        <div class="stack">
+            <section class="panel">
+                <header class="panel-head"><div><h2>Inventory by status</h2><p>Shipments held by this branch now</p></div></header>
+                <BarList Items="@(d.Inventory.Where(x => x.Count > 0 || x.Status is "Booked" or "InTransit" or "OutForDelivery").Select(x => (PortalText.Status(x.Status), x.Count, (string?)$"/admin/shipments?branchId={b.Id}&status={x.Status}")).ToList())" AriaLabel="Branch shipments by status" />
+            </section>
+            <section class="panel table-panel">
+                <header class="panel-head"><div><h2>Team</h2><p>@d.Staff.Count account@(d.Staff.Count == 1 ? "" : "s")</p></div><a class="link" href="/admin/staff?branchId=@b.Id">Manage team</a></header>
+                @if (d.Staff.Count == 0)
+                {
+                    <EmptyState Title="No staff assigned" IconName="users" />
+                }
+                else
+                {
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Branch staff">
+                        <table class="table">
+                            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col" class="num">Active assignments</th><th scope="col">Account</th></tr></thead>
+                            <tbody>
+                                @foreach (var u in d.Staff)
+                                {
+                                    <tr><td><strong>@u.DisplayName</strong><small class="cell-sub">@u.Email</small></td><td>@string.Join(", ", u.Roles.Select(PortalText.Role))</td><td class="num">@u.ActiveAssignments</td><td><span class="badge @(u.IsLocked ? "badge-danger" : "badge-success")"><span class="badge-dot"></span>@(u.IsLocked ? "Locked" : "Active")</span></td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+        <section class="panel">
+            <header class="panel-head"><h2>Details</h2></header>
+            <dl class="facts facts-1">
+                <div><dt>Address</dt><dd>@b.Address<br />@b.City @b.PostalCode</dd></div>
+                <div><dt>Contact</dt><dd>@(b.ContactNumber ?? "—")</dd></div>
+                <div><dt>Operating hours</dt><dd>@(b.OperatingHours ?? "—")</dd></div>
+                <div><dt>Manager</dt><dd>@(b.Managers is { Count: > 0 } m ? string.Join(", ", m) : "No branch manager assigned")</dd></div>
+            </dl>
+        </section>
+    </div>
+}

@@ -1,0 +1,22 @@
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+<!DOCTYPE html>
+<html lang="en" data-theme="@theme">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c1933" />
+    <base href="/" />
+    <title>CourierTracking</title>
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["css/tracking.css"]" />
+    <link rel="stylesheet" href="@Assets["css/portal.css"]" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+<body>
+    @* The visitor address and theme cookie are read here, during the initial HTTP request, because HttpContext is
+       not available inside an interactive circuit. Server component parameters are data-protected. *@
+    <Routes @rendermode="InteractiveServer" ClientAddress="@HttpContext?.Connection.RemoteIpAddress?.ToString()" Theme="@theme" ThemeChoice="@themeChoice" />
+    <script src="@Assets["js/portal.js"]"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

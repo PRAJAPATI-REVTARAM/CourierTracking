@@ -1,0 +1,32 @@
+@using CourierTracking.Application.Features.Shipments
+<div class="form-grid">
+    <label>Full name
+        <input @bind="Model.Name" maxlength="@FieldLimits.Name" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.Name")" />
+    </label>
+    <label>Company <span class="opt">optional</span>
+        <input @bind="Model.Company" maxlength="@FieldLimits.Company" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.Company")" />
+    </label>
+    <label>Mobile number
+        <input type="tel" @bind="Model.Mobile" maxlength="@FieldLimits.Mobile" placeholder="+91 98100 12345" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.Mobile")" />
+    </label>
+    <label>Email <span class="opt">optional</span>
+        <input type="email" @bind="Model.Email" maxlength="@FieldLimits.Email" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.Email")" />
+    </label>
+    <label class="span-2">Address line 1
+        <input @bind="Model.AddressLine1" maxlength="@FieldLimits.AddressLine" placeholder="House / building, street" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.AddressLine1")" />
+    </label>
+    <label class="span-2">Address line 2 <span class="opt">optional</span>
+        <input @bind="Model.AddressLine2" maxlength="@FieldLimits.AddressLine" placeholder="Area, landmark" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.AddressLine2")" />
+    </label>
+    <label>Postal code
+        <input @bind="Model.PostalCode" maxlength="@FieldLimits.PostalCode" inputmode="numeric" autocomplete="off" />
+        <FieldMessage Problem="Problem" Field="@($"{Prefix}.PostalCode")" />
+    </label>
+    <p class="hint span-2">The city, state and country come from the route on the Booking step. Full addresses and phone numbers are visible to staff only, never on public tracking.</p>
+</div>

@@ -1,0 +1,118 @@
+@page "/admin/invoices/{Id:guid}/print"
+@layout CourierTracking.Web.Components.Layout.PrintLayout
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+<PageTitle>@(inv is null ? "Invoice" : $"Invoice {inv.Number}")</PageTitle>
+
+<div class="print-toolbar no-print">
+    <a class="btn btn-ghost btn-sm" href="/admin/invoices/@Id"><Icon Name="chevron-left" Size="15" /> Back to invoice</a>
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Print" disabled="@(inv is null)"><Icon Name="printer" Size="15" /> Print or save as PDF</button>
+</div>
+
+@if (problem is not null)
+{
+    <div class="print-message"><Notice Message="@problem.Message" /></div>
+}
+else if (inv is null)
+{
+    <div class="print-message"><Skeleton Rows="6" /></div>
+}
+else
+{
+    <style>@@page { size: A4; margin: 10mm; }</style>
+    <article class="awb invoice-doc">
+        @if (inv.Status == "Void") { <div class="invoice-void" aria-label="Void">VOID</div> }
+        <header class="awb-head">
+            <div>
+                <strong class="awb-company">@inv.Seller.Name</strong>
+                @if (inv.Seller.Address is not null) { <span>@inv.Seller.Address</span> }
+                @if (inv.Seller.StateName is not null) { <span>State: @inv.Seller.StateName</span> }
+                @if (inv.Seller.TaxId is not null) { <span>GSTIN: <span class="mono">@inv.Seller.TaxId</span></span> }
+            </div>
+            <div class="invoice-title">
+                <strong>@(inv.Seller.TaxId is null ? "INVOICE" : "TAX INVOICE")</strong>
+                <span class="mono">@inv.Number</span>
+            </div>
+        </header>
+
+        <table class="awb-table">
+            <tr>
+                <td><span class="label-cap">Invoice date</span>@PortalText.Date(inv.IssueDate)</td>
+                <td><span class="label-cap">Due date</span>@PortalText.Date(inv.DueDate)</td>
+                <td><span class="label-cap">Place of supply</span>@(inv.BillTo.StateName ?? "—")</td>
+                <td><span class="label-cap">Issuing branch</span>@inv.BranchCode · @inv.BranchName</td>
+            </tr>
+        </table>
+
+        <div class="awb-parties invoice-parties">
+            <section>
+                <span class="label-cap">Bill to (@(inv.BillToParty == "Receiver" ? "receiver" : "sender"))</span>
+                <strong>@inv.BillTo.Name</strong>
+                @if (inv.BillTo.Company is not null) { <span>@inv.BillTo.Company</span> }
+                @if (inv.BillTo.Address is not null) { <span>@inv.BillTo.Address</span> }
+                @if (inv.BillTo.StateName is not null) { <span>State: @inv.BillTo.StateName</span> }
+                <span>GSTIN: @(inv.BillTo.TaxId ?? "Unregistered")</span>
+            </section>
+            <section>
+                <span class="label-cap">Supply</span>
+                <span>Courier services (SAC 996812)</span>
+                <span>@(inv.IntraState ? "Intra-state: CGST + SGST" : "Inter-state: IGST")</span>
+                <span>@inv.Items.Count consignment@(inv.Items.Count == 1 ? "" : "s")</span>
+            </section>
+        </div>
+
+        <table class="awb-table invoice-lines">
+            <thead>
+                <tr><th>#</th><th>Consignment</th><th class="num">Freight</th><th class="num">Fuel</th><th class="num">COD fee</th><th class="num">Other</th><th class="num">Discount</th><th class="num">Taxable</th><th class="num">@inv.TaxName</th><th class="num">Amount</th></tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < inv.Items.Count; i++)
+                {
+                    var l = inv.Items[i];
+                    <tr>
+                        <td>@(i + 1)</td>
+                        <td><span class="mono">@l.TrackingNumber</span><br /><small>@l.Description</small></td>
+                        <td class="num">@Amount(l.Freight)</td>
+                        <td class="num">@Amount(l.FuelSurcharge)</td>
+                        <td class="num">@Amount(l.CodFee)</td>
+                        <td class="num">@Amount(l.AdditionalCharges)</td>
+                        <td class="num">@Amount(l.Discount)</td>
+                        <td class="num">@Amount(l.TaxableAmount)</td>
+                        <td class="num">@Amount(l.Cgst + l.Sgst + l.Igst)<br /><small>@PortalText.Rate(l.TaxRatePercent)</small></td>
+                        <td class="num">@Amount(l.Total)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="invoice-summary">
+            <div>
+                <span class="label-cap">Amount in words</span>
+                <p>@PortalText.AmountInWords(inv.Total)</p>
+                @if (inv.Notes is not null) { <span class="label-cap">Notes</span><p>@inv.Notes</p> }
+            </div>
+            <table class="awb-table">
+                <tr><th>Taxable value</th><td class="num">@PortalText.Money(inv.TaxableAmount)</td></tr>
+                @if (inv.IntraState)
+                {
+                    <tr><th>CGST</th><td class="num">@PortalText.Money(inv.Cgst)</td></tr>
+                    <tr><th>SGST</th><td class="num">@PortalText.Money(inv.Sgst)</td></tr>
+                }
+                else
+                {
+                    <tr><th>@(inv.TaxName == "GST" ? "IGST" : inv.TaxName)</th><td class="num">@PortalText.Money(inv.Igst)</td></tr>
+                }
+                <tr class="total-row"><th>Total</th><td class="num"><strong>@PortalText.Money(inv.Total)</strong></td></tr>
+                @if (inv.Status != "Void")
+                {
+                    <tr><th>Paid and adjusted</th><td class="num">@PortalText.Money(inv.AmountPaid - inv.AmountRefunded + inv.AmountAdjusted)</td></tr>
+                    <tr><th>Balance due</th><td class="num"><strong>@PortalText.Money(inv.Balance)</strong></td></tr>
+                }
+            </table>
+        </div>
+
+        <footer class="invoice-foot">
+            @if (inv.Seller.Footer is not null) { <p>@inv.Seller.Footer</p> }
+            <p>This is a computer-generated invoice.@if (inv.Status == "Void") { <strong> Voided: @inv.VoidReason</strong> }</p>
+        </footer>
+    </article>
+}

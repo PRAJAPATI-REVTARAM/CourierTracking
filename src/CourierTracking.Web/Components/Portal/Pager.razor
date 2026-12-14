@@ -1,0 +1,11 @@
+<nav class="pager" aria-label="Pagination">
+    <span class="pager-info">
+        @if (Total == 0) { <text>No records</text> }
+        else { <text>Showing <strong>@First–@Last</strong> of <strong>@PortalText.Number(Total)</strong></text> }
+    </span>
+    <div class="pager-controls">
+        <button type="button" class="btn btn-ghost btn-sm" disabled="@(Page <= 1)" @onclick="() => Go(Page - 1)" aria-label="Previous page"><Icon Name="chevron-left" Size="16" /></button>
+        <span class="pager-page">Page @Page of @Pages</span>
+        <button type="button" class="btn btn-ghost btn-sm" disabled="@(Page >= Pages)" @onclick="() => Go(Page + 1)" aria-label="Next page"><Icon Name="chevron-right" Size="16" /></button>
+    </div>
+</nav>

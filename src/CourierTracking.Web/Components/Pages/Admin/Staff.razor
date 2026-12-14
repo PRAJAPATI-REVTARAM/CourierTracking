@@ -1,0 +1,112 @@
+@page "/admin/staff"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>Staff | CourierTracking</PageTitle>
+
+<PageHeader Title="@(isAdmin ? "Staff management" : "Branch team")" Subtitle="@(isAdmin ? "Accounts, roles and branch assignments. Administrator accounts are managed separately." : "People working in your branch. Changes are made by an administrator.")" Crumbs="@([("Organisation", null), ("Staff", null)])">
+    <Actions>
+        @if (isAdmin) { <button type="button" class="btn btn-primary" @onclick="OpenCreate"><Icon Name="plus" Size="16" /> Add staff</button> }
+    </Actions>
+</PageHeader>
+
+<section class="panel filters compact">
+    <div class="filter-grid">
+        <label class="span-2">Search<span class="input-icon"><Icon Name="search" Size="16" /><input type="search" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" placeholder="Name or email" maxlength="100" /></span></label>
+        <label>Role<select @bind="role" @bind:after="LoadAsync"><option value="">All roles</option>@foreach (var r in StaffRoles.Assignable.Prepend(StaffRoles.Admin)) { <option value="@r">@PortalText.Role(r)</option> }</select></label>
+        @if (isAdmin)
+        {
+            <label>Branch<select @bind="branchId" @bind:after="LoadAsync"><option value="">All branches</option>@foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }</select></label>
+        }
+    </div>
+</section>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table class="table">
+            <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Branch</th><th scope="col" class="num">Active assignments</th><th scope="col">Account</th>@if (isAdmin) { <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th> }</tr></thead>
+            <tbody>
+                @if (staff is null)
+                {
+                    <tr><td colspan="6"><Skeleton Rows="5" /></td></tr>
+                }
+                else
+                {
+                    @foreach (var u in staff)
+                    {
+                        var manageable = isAdmin && !u.Roles.Contains(StaffRoles.Admin) && u.Id != userId;
+                        <tr @key="u.Id">
+                            <td><div class="person"><span class="avatar avatar-sm" aria-hidden="true">@PortalClaims.Initials(u.DisplayName)</span><div><strong>@u.DisplayName</strong><small class="cell-sub">@u.Email</small></div></div></td>
+                            <td>@string.Join(", ", u.Roles.Select(PortalText.Role))</td>
+                            <td>@if (u.BranchId is { } bid) { <a href="/admin/branches/@bid">@(u.BranchCode ?? u.BranchName)</a> } else { <span class="muted">—</span> }</td>
+                            <td class="num">@u.ActiveAssignments</td>
+                            <td><span class="badge @(u.IsLocked ? "badge-danger" : "badge-success")"><span class="badge-dot"></span>@(u.IsLocked ? "Locked" : "Active")</span>@if (u.MfaEnabled) { <span class="badge badge-info badge-flag" title="Signs in with an authenticator code"><Icon Name="shield" Size="12" /> 2-step</span> }</td>
+                            @if (isAdmin)
+                            {
+                                <td class="col-actions">
+                                    @if (manageable)
+                                    {
+                                        <button type="button" class="icon-btn icon-btn-sm" title="Edit" aria-label="@($"Edit {u.DisplayName}")" @onclick="() => OpenEdit(u)"><Icon Name="edit" Size="15" /></button>
+                                        <button type="button" class="icon-btn icon-btn-sm" title="Reset password" aria-label="@($"Reset password for {u.DisplayName}")" @onclick="() => OpenReset(u)"><Icon Name="key" Size="15" /></button>
+                                        @if (u.MfaEnabled)
+                                        {
+                                            <button type="button" class="icon-btn icon-btn-sm" title="Reset two-step verification" aria-label="@($"Reset two-step verification for {u.DisplayName}")" @onclick="() => AskMfaReset(u)"><Icon Name="shield" Size="15" /></button>
+                                        }
+                                        <button type="button" class="icon-btn icon-btn-sm" title="@(u.IsLocked ? "Unlock" : "Lock")" aria-label="@($"{(u.IsLocked ? "Unlock" : "Lock")} {u.DisplayName}")" @onclick="() => AskLock(u)"><Icon Name="@(u.IsLocked ? "unlock" : "lock")" Size="15" /></button>
+                                    }
+                                    else
+                                    {
+                                        <span class="muted small">@(u.Id == userId ? "You" : "Administrator")</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        @if (staff is { Count: 0 })
+        {
+            <EmptyState Title="No staff found" Text="Try a different search or filter." IconName="users" />
+        }
+    </div>
+</section>
+
+<ConfirmDialog @bind-Open="formOpen" Wide="true" Title="@(editing is null ? "Add staff account" : $"Edit {editing.DisplayName}")" ConfirmText="@(editing is null ? "Create account" : "Save changes")" Busy="saving" OnConfirm="SaveAsync">
+    <div class="form-grid">
+        <label>Full name<input @bind="form.Name" maxlength="160" /><FieldMessage Problem="formProblem" Field="Name" /></label>
+        @if (editing is null)
+        {
+            <label>Email (sign-in)<input type="email" @bind="form.Email" maxlength="256" autocomplete="off" /><FieldMessage Problem="formProblem" Field="Email" /></label>
+            <label class="span-2">Temporary password
+                <span class="input-row"><input type="text" class="mono" @bind="form.Password" autocomplete="new-password" /><button type="button" class="btn btn-ghost btn-sm" @onclick="() => form.Password = StrongPassword()">Generate</button></span>
+                <small class="hint">At least 12 characters with upper and lower case, a digit and a symbol. Share it securely; ask the person to change it.</small>
+                <FieldMessage Problem="formProblem" Field="Password" />
+            </label>
+        }
+        <label>Role<select @bind="form.Role">@foreach (var r in StaffRoles.Assignable) { <option value="@r">@PortalText.Role(r)</option> }</select><FieldMessage Problem="formProblem" Field="Role" /></label>
+        <label>Branch<select @bind="form.BranchId"><option value="">Select branch</option>@foreach (var b in branches.Where(b => b.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }</select><FieldMessage Problem="formProblem" Field="BranchId" /></label>
+    </div>
+    @if (editing is { ActiveAssignments: > 0 })
+    {
+        <p class="hint">@editing.DisplayName has @editing.ActiveAssignments active assignment(s). Reassign those shipments before changing role or branch.</p>
+    }
+    <Notice Message="@(formProblem is { Errors.Count: 0 } ? formProblem.Message : null)" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="resetOpen" Title="@($"Reset password for {target?.DisplayName}")" ConfirmText="Set new password" Busy="saving" CanConfirm="@(newPassword.Length >= 12)" OnConfirm="ResetAsync">
+    <p>The person is signed out everywhere and must use the new password.</p>
+    <label>New password
+        <span class="input-row"><input type="text" class="mono" @bind="newPassword" @bind:event="oninput" autocomplete="new-password" /><button type="button" class="btn btn-ghost btn-sm" @onclick="() => newPassword = StrongPassword()">Generate</button></span>
+    </label>
+    <FieldMessage Problem="resetProblem" Field="NewPassword" />
+    <Notice Message="@(resetProblem is { Errors.Count: 0 } ? resetProblem.Message : null)" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="lockOpen" Title="@($"{(target?.IsLocked == true ? "Unlock" : "Lock")} {target?.DisplayName}?")" ConfirmText="@(target?.IsLocked == true ? "Unlock account" : "Lock account")" Danger="@(target?.IsLocked != true)" Busy="saving" OnConfirm="LockAsync">
+    <p>@(target?.IsLocked == true ? "The person can sign in again with their current password." : "The person is signed out within a few minutes and cannot sign in until unlocked. Their shipment assignments stay in place.")</p>
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="mfaResetOpen" Title="@($"Reset two-step verification for {target?.DisplayName}?")" ConfirmText="Reset" Danger="true" Busy="saving" OnConfirm="MfaResetAsync">
+    <p>Use this when someone has lost their phone and their recovery codes. They are signed out, sign in with their password only, and set up their authenticator again. The reset is recorded in the audit log.</p>
+</ConfirmDialog>

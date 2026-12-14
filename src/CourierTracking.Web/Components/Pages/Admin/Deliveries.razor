@@ -1,0 +1,180 @@
+@page "/admin/deliveries"
+@attribute [Authorize(Roles = "Admin,BranchManager,DeliveryAgent")]
+<PageTitle>Deliveries | CourierTracking</PageTitle>
+
+@if (isAgent && !canManage)
+{
+    <PageHeader Title="My deliveries" Subtitle="Today's run. Open a stop to confirm delivery with proof, or record why it could not be delivered."
+                Crumbs="@([("Workspace", "/admin/shipments"), ("My deliveries", null)])">
+        <Actions>
+            <a class="btn btn-ghost" href="/admin/deliveries/run-sheet/@userId" target="_blank" rel="noopener"><Icon Name="printer" Size="16" /> Print run sheet</a>
+        </Actions>
+    </PageHeader>
+    <Notice Message="@problem?.Message" />
+    @if (sheet is null && problem is null)
+    {
+        <div class="panel"><Skeleton Rows="5" /></div>
+    }
+    else if (sheet is not null)
+    {
+        <div class="kpi-grid kpi-grid-compact">
+            <KpiCard Label="Stops" Value="@PortalText.Number(sheet.Stops.Count)" IconName="route" Tone="info" />
+            <KpiCard Label="Still to deliver" Value="@PortalText.Number(sheet.Pending)" IconName="truck" Tone="warning" />
+            <KpiCard Label="Delivered" Value="@PortalText.Number(sheet.Delivered)" IconName="check" Tone="success" />
+            <KpiCard Label="Cash to collect" Value="@PortalText.Money(sheet.CodToCollect)" IconName="wallet" Tone="neutral" />
+        </div>
+        <section class="panel stop-list">
+            @if (sheet.Stops.Count == 0)
+            {
+                <EmptyState Title="No stops today" Text="Shipments your branch sends out with you will appear here." IconName="truck" />
+            }
+            @foreach (var stop in sheet.Stops)
+            {
+                <a class="stop @("stop-" + stop.Outcome.ToLowerInvariant())" href="/admin/shipment/@stop.ShipmentId">
+                    <span class="stop-seq">@stop.Sequence</span>
+                    <span class="stop-body">
+                        <strong>@stop.ReceiverName@(stop.ReceiverCompany is null ? "" : $" · {stop.ReceiverCompany}")</strong>
+                        <span>@stop.Address, @stop.City @stop.PostalCode</span>
+                        <span class="stop-meta">
+                            <span class="mono">@stop.TrackingNumber</span> · @stop.Pieces pc
+                            @if (stop.CodAmount > 0) { <span class="badge badge-warning">Collect @PortalText.Money(stop.CodAmount)</span> }
+                            @if (stop.OtpRequired) { <span class="badge badge-info">Code needed</span> }
+                            @if (stop.IsFragile) { <span class="badge badge-danger">Fragile</span> }
+                        </span>
+                    </span>
+                    <span class="badge badge-@(stop.Outcome switch { "Delivered" => "success", "Failed" => "danger", _ => "warning" })">@(stop.Outcome == "Pending" ? "To deliver" : stop.Outcome)</span>
+                </a>
+            }
+        </section>
+    }
+}
+else
+{
+    <PageHeader Title="Delivery management" Subtitle="Shipments held by your branch, from arrival to proof of delivery. Select ready shipments to send them out with an agent."
+                Crumbs="@([("Workspace", "/admin/shipments"), ("Deliveries", null)])" />
+
+    <div class="desk-bar">
+        <nav class="segmented desk-tabs" aria-label="Delivery queues">
+            @foreach (var (code, label) in Tabs)
+            {
+                <button type="button" class="@(tab == code ? "on" : "")" aria-pressed="@(tab == code ? "true" : "false")" @onclick="() => SwitchTab(code)">
+                    @label <span class="count">@(queue?.Counts.GetValueOrDefault(code) ?? 0)</span>
+                </button>
+            }
+        </nav>
+        <div class="desk-filters">
+            <span class="input-icon"><Icon Name="search" Size="16" />
+                <input type="search" aria-label="Search the queue" placeholder="Search tracking, receiver, postal code" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" maxlength="100" />
+            </span>
+            @if (isAdmin)
+            {
+                <select aria-label="Branch" @bind="branchId" @bind:after="BranchChanged">
+                    <option value="">All branches</option>
+                    @foreach (var b in branches.Where(x => x.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                </select>
+            }
+        </div>
+    </div>
+
+    <Notice Message="@problem?.Message" />
+
+    <section class="panel table-panel">
+        <div class="table-toolbar">
+            @if (CanStartRun && selected.Count > 0)
+            {
+                <div class="bulk-bar bulk-form" role="group" aria-label="Send selected out for delivery">
+                    <strong>@selected.Count selected</strong>
+                    <label class="inline-select">Delivery agent
+                        <select @bind="agentId" disabled="@busy">
+                            <option value="">Choose…</option>
+                            @foreach (var a in agents) { <option value="@a.Id">@a.DisplayName</option> }
+                        </select>
+                    </label>
+                    <button type="button" class="btn btn-primary btn-sm" disabled="@(busy || agentId == "")" @onclick="StartRunAsync"><Icon Name="truck" Size="15" /> @(busy ? "Starting…" : "Send out for delivery")</button>
+                    <button type="button" class="btn btn-link btn-sm" @onclick="() => selected.Clear()">Clear</button>
+                </div>
+            }
+            else
+            {
+                <span class="muted">@TabHint</span>
+            }
+            <div class="toolbar-right">
+                <button type="button" class="btn btn-ghost btn-sm" @onclick="LoadAsync" disabled="@loading"><Icon Name="refresh" Size="15" /> Refresh</button>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="table table-queue" aria-busy="@(loading ? "true" : "false")">
+                <thead>
+                    <tr>
+                        @if (CanStartRun)
+                        {
+                            <th scope="col" class="col-check"><input type="checkbox" aria-label="Select all" checked="@(items.Count > 0 && items.All(i => selected.Contains(i.Id)))" @onchange="e => SelectAll((bool)e.Value!)" disabled="@(items.Count == 0)" /></th>
+                        }
+                        <th scope="col">Tracking</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Receiver</th>
+                        <th scope="col">Area</th>
+                        <th scope="col">Expected</th>
+                        <th scope="col">Attempts</th>
+                        <th scope="col">Agent</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (loading && items.Count == 0)
+                    {
+                        <tr><td colspan="10"><Skeleton Rows="5" /></td></tr>
+                    }
+                    @foreach (var i in items)
+                    {
+                        var exhausted = i.DeliveryAttempts >= (queue?.MaxDeliveryAttempts ?? int.MaxValue) && i.Status == "DeliveryFailed";
+                        <tr @key="i.Id" class="@(selected.Contains(i.Id) ? "is-selected" : "")">
+                            @if (CanStartRun)
+                            {
+                                <td class="col-check"><input type="checkbox" aria-label="@($"Select {i.TrackingNumber}")" checked="@selected.Contains(i.Id)" disabled="@exhausted" @onchange="e => Select(i.Id, (bool)e.Value!)" /></td>
+                            }
+                            <td><a class="mono strong" href="/admin/shipment/@i.Id">@i.TrackingNumber</a><small class="cell-sub">@(i.HandlingBranchCode ?? i.BranchCode)</small></td>
+                            <td>
+                                <StatusBadge Status="@i.Status" Delayed="i.IsDelayed" />
+                                @if (i.HeldFromStatus is not null) { <small class="cell-sub">was @PortalText.Status(i.HeldFromStatus).ToLowerInvariant()</small> }
+                            </td>
+                            <td>@i.ReceiverName<small class="cell-sub">@i.ReceiverMobile</small></td>
+                            <td>@i.ReceiverPostalCode<small class="cell-sub">@City(i.DestinationCity)</small></td>
+                            <td class="nowrap @(i.IsDelayed ? "text-danger" : "")">@PortalText.Date(i.ExpectedDeliveryDate)</td>
+                            <td>
+                                @if (i.DeliveryAttempts == 0) { <span class="muted">—</span> }
+                                else
+                                {
+                                    <span class="@(exhausted ? "text-danger strong" : "")">@i.DeliveryAttempts of @queue?.MaxDeliveryAttempts</span>
+                                    @if (i.LastFailureReason is not null) { <small class="cell-sub">@i.LastFailureReason</small> }
+                                    @if (i.NextAttemptDate is { } next) { <small class="cell-sub">Asked for @PortalText.Date(next)</small> }
+                                }
+                            </td>
+                            <td>@(i.DeliveryAgentName ?? "—")</td>
+                            <td>@PortalText.Payment(i.PaymentMode)@if (i.CodAmount > 0) { <small class="cell-sub">@PortalText.Money(i.CodAmount)</small> }</td>
+                            <td class="col-actions"><a class="btn btn-ghost btn-sm" href="/admin/shipment/@i.Id">@(exhausted ? "Return" : "Open")</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!loading && items.Count == 0 && problem is null)
+            {
+                <EmptyState Title="@EmptyTitle" Text="@(search.Length > 0 ? "Nothing matches your search." : null)" IconName="truck" />
+            }
+        </div>
+    </section>
+
+    @if (agents.Count > 0)
+    {
+        <section class="panel">
+            <header class="panel-head"><div><h2>Run sheets</h2><p>Today's stops for each agent, ready to print.</p></div></header>
+            <div class="chip-row">
+                @foreach (var a in agents)
+                {
+                    <a class="chip" href="/admin/deliveries/run-sheet/@a.Id" target="_blank" rel="noopener"><Icon Name="printer" Size="14" /> @a.DisplayName</a>
+                }
+            </div>
+        </section>
+    }
+}

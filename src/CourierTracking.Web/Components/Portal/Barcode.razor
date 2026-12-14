@@ -1,0 +1,12 @@
+@using CourierTracking.Application.Common
+@* Code 128 barcode drawn as SVG rectangles, with the 10-module quiet zone the symbology requires. *@
+<svg class="barcode" viewBox="0 0 @TotalModules @Height" preserveAspectRatio="none" role="img" aria-label="@($"Barcode {Value}")" shape-rendering="crispEdges">
+    <rect width="@TotalModules" height="@Height" fill="#fff" />
+    @{ var x = Quiet; var bar = true; }
+    @foreach (var w in widths)
+    {
+        if (bar) { <rect x="@x" y="0" width="@w" height="@Height" fill="#000" /> }
+        x += w;
+        bar = !bar;
+    }
+</svg>

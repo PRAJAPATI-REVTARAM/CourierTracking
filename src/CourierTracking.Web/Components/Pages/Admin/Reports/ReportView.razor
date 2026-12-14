@@ -1,0 +1,146 @@
+@page "/admin/reports/{Kind}"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+@inherits ReportPageBase
+@implements IDisposable
+<PageTitle>@(Title) | CourierTracking</PageTitle>
+
+<PageHeader Title="@Title" Subtitle="@definition?.Description"
+            Crumbs="@([("Workspace", "/admin"), ("Reports", "/admin/reports"), (Title, null)])">
+    <Actions>
+        @if (definition is not null)
+        {
+        <a class="btn btn-ghost" href="@PrintHref" target="_blank" rel="noopener"><Icon Name="printer" Size="16" /> Print view</a>
+        <div class="btn-group" role="group" aria-label="Export">
+            @foreach (var (format, label) in Formats)
+            {
+                <button type="button" class="btn btn-ghost" @onclick="() => ExportAsync(format)" disabled="@(!CanExport || exporting is not null)"
+                        aria-busy="@(exporting == format ? "true" : "false")"><Icon Name="download" Size="16" /> @label</button>
+            }
+        </div>
+        }
+    </Actions>
+</PageHeader>
+
+@if (definition is not null)
+{
+    <div class="desk-bar report-filters">
+        <div class="desk-filters">
+            @if (Has(ReportFilters.Period))
+            {
+                <DateRangePicker Label="@(definition.DateBasis ?? "Date")" Inline="true" From="@(result?.From)" To="@(result?.To)" Today="Time.Today" OnChange="RangeChanged" />
+            }
+            @if (isAdmin && Has(ReportFilters.Branch))
+            {
+                <select aria-label="Branch" value="@BranchQuery?.ToString()" @onchange="e => SetAsync(QBranch, e.Value)">
+                    <option value="">All branches</option>
+                    @foreach (var b in branches) { <option value="@b.Id">@b.Name</option> }
+                </select>
+            }
+            @foreach (var (filter, param, label, all) in ChoiceFilters)
+            {
+                if (!Has(filter) || !definition.Choices.TryGetValue(filter, out var options)) continue;
+                <select aria-label="@label" value="@Current(param)" @onchange="e => SetAsync(param, e.Value)">
+                    <option value="">@all</option>
+                    @foreach (var o in options) { <option value="@o.Value">@o.Label</option> }
+                </select>
+            }
+            @if (Has(ReportFilters.IncludeVoid))
+            {
+                <label class="check-field"><input type="checkbox" checked="@(VoidQuery == true)" @onchange="e => SetAsync(QVoid, e.Value is true ? true : null)" /> Include void invoices</label>
+            }
+            @if (Has(ReportFilters.Search))
+            {
+                <span class="input-icon"><Icon Name="search" Size="16" />
+                    <input type="search" aria-label="Search this report" placeholder="@SearchHint" maxlength="100" @bind="searchText" @bind:event="oninput" @bind:after="SearchChanged" />
+                </span>
+            }
+        </div>
+        @if (Has(ReportFilters.GroupBy) && definition.Choices.TryGetValue(ReportFilters.GroupBy, out var groups))
+        {
+            <nav class="segmented" aria-label="Group by">
+                @foreach (var g in groups)
+                {
+                    var on = (GroupQuery ?? groups[0].Value) == g.Value;
+                    <button type="button" class="@(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => SetAsync(QGroup, g.Value)">By @g.Label.ToLowerInvariant()</button>
+                }
+            </nav>
+        }
+    </div>
+}
+
+<Notice Message="@problem?.Message" />
+
+@if (result is not null)
+{
+    <p class="report-meta">
+        <span>@result.Subtitle</span>
+        <span class="muted">Generated @Time.DateTimeText(result.GeneratedUtc) · times shown in @result.ZoneLabel</span>
+    </p>
+    @if (result.Summary.Count > 0)
+    {
+        <dl class="report-stats" aria-label="Summary">
+            @foreach (var s in result.Summary)
+            {
+                <div class="report-stat"><dt>@s.Label</dt><dd>@ReportFormat.Cell(s.Value, s.Type)</dd></div>
+            }
+        </dl>
+    }
+}
+
+<section class="panel table-panel">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="@(Title + " rows")">
+        <table class="table report-table" aria-busy="@(loading ? "true" : "false")">
+            @if (result is not null)
+            {
+                <thead>
+                    <tr>
+                        @foreach (var c in result.Columns)
+                        {
+                            <th scope="col" class="@(ReportFormat.IsNumeric(c.Type) ? "num" : null)">@c.Label</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in result.Rows)
+                    {
+                        <tr>
+                            @for (var i = 0; i < result.Columns.Count; i++)
+                            {
+                                var c = result.Columns[i];
+                                <td class="@(ReportFormat.IsNumeric(c.Type) ? "num" : i == 0 ? "strong" : null)">@ReportFormat.Cell(row[i], c.Type)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+                @if (result.Totals is { } totals && result.Rows.Count > 0)
+                {
+                    <tfoot>
+                        <tr class="report-total">
+                            @for (var i = 0; i < result.Columns.Count; i++)
+                            {
+                                var c = result.Columns[i];
+                                <td class="@(ReportFormat.IsNumeric(c.Type) ? "num" : null)">@TotalCell(totals, i, c.Type)</td>
+                            }
+                        </tr>
+                    </tfoot>
+                }
+            }
+            else if (loading)
+            {
+                <tbody><tr><td><Skeleton Rows="8" /></td></tr></tbody>
+            }
+        </table>
+        @if (!loading && result is not null && result.Rows.Count == 0)
+        {
+            <EmptyState Title="Nothing to report" Text="No records match these filters. Try a longer period or fewer filters." IconName="list" />
+        }
+    </div>
+    @if (result is not null)
+    {
+        <Pager Page="result.Page" PageSize="result.PageSize" Total="result.TotalRows" PageChanged="GoToPage" />
+    }
+</section>
+@if (result?.Note is { } note)
+{
+    <p class="report-note"><Icon Name="info" Size="14" /> @note</p>
+}

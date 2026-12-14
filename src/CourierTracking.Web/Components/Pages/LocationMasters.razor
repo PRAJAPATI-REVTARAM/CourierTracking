@@ -1,0 +1,25 @@
+@page "/admin/locations"
+@attribute [Authorize(Roles="Admin")]
+<PageTitle>Location Masters | CourierTracking</PageTitle>
+<PageHeader Title="Location masters" Subtitle="Countries, states and cities used by shipment and branch forms." Crumbs="@([("Settings", null), ("Location masters", null)])" />
+<div class="card formcard">
+    <h2>Add city</h2>
+    <EditForm Model="model" OnValidSubmit="AddCity" FormName="addCity"><DataAnnotationsValidator/><ValidationSummary/>
+        <div class="formgrid">
+            <label>Country<select @bind="countryId" @bind:after="LoadStates"><option value="">Select country</option>@foreach(var c in countries){<option value="@c.Id">@c.Name</option>}</select></label>
+            <label>State<select @bind="model.StateId" disabled="@(states.Count==0)"><option value="">Select state</option>@foreach(var state in states){<option value="@state.Id">@state.Name</option>}</select></label>
+            <label>City name<InputText @bind-Value="model.Name" /></label>
+            <label>Postal code (optional)<InputText @bind-Value="model.PostalCode" /></label>
+        </div>
+        <button class="btn" disabled="@saving">@(saving?"Saving...":"Add city")</button>
+    </EditForm>
+    @if(message is not null){<p class="success">@message</p>}
+    @if(error is not null){<p class="error">@error</p>}
+</div>
+<div class="card table-card">
+    <div class="table-heading"><div><h2>Available cities</h2><p>Active cities available in cascading location selectors.</p></div><strong>@cityRows.Count cities</strong></div>
+    <div class="tablewrap"><table><thead><tr><th>Country</th><th>State</th><th>City</th><th>Postal code</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    @foreach(var city in cityRows){<tr><td>@city.Country</td><td>@city.State</td><td><strong>@city.Name</strong></td><td>@(city.PostalCode??"—")</td><td><span class="pill">@(city.IsActive?"Active":"Inactive")</span></td><td><button class="btn btn-outline btn-compact" @onclick="()=>Toggle(city.Id)">@(city.IsActive?"Deactivate":"Activate")</button></td></tr>}
+    @if(cityRows.Count==0){<tr><td colspan="6" class="empty-row">No cities found.</td></tr>}
+    </tbody></table></div>
+</div>

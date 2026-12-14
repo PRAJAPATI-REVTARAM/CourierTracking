@@ -1,0 +1,94 @@
+@page "/admin/manifests"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>Dispatch manifests | CourierTracking</PageTitle>
+
+<PageHeader Title="Dispatch manifests" Subtitle="Move shipments between branches and hubs. Load and dispatch at the origin; scan each shipment in at the destination."
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Manifests", null)])">
+    <Actions>
+        <button type="button" class="btn btn-primary" @onclick="OpenCreate"><Icon Name="plus" Size="16" /> New manifest</button>
+    </Actions>
+</PageHeader>
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Direction">
+        @foreach (var (code, label) in Directions)
+        {
+            <button type="button" class="@(direction == code ? "on" : "")" aria-pressed="@(direction == code ? "true" : "false")" @onclick="() => SetDirection(code)">@label</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <select aria-label="Status" @bind="status" @bind:after="LoadAsync">
+            <option value="">Any status</option>
+            <option value="Open">Open (loading)</option>
+            <option value="Dispatched">Dispatched (in transit)</option>
+            <option value="Closed">Closed</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table class="table" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr><th scope="col">Manifest</th><th scope="col">Status</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Shipments</th><th scope="col">Vehicle / driver</th><th scope="col">Dispatched</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @if (loading && manifests.Count == 0)
+                {
+                    <tr><td colspan="8"><Skeleton Rows="4" /></td></tr>
+                }
+                @foreach (var m in manifests)
+                {
+                    <tr @key="m.Id">
+                        <td><a class="mono strong" href="/admin/manifests/@m.Id">@m.Number</a><small class="cell-sub">Created @Time.Date(m.CreatedUtc)@(m.CreatedBy is null ? "" : $" by {m.CreatedBy}")</small></td>
+                        <td><span class="badge badge-@PortalText.ManifestTone(m.Status)"><span class="badge-dot" aria-hidden="true"></span>@m.Status</span></td>
+                        <td>@m.OriginBranchCode<small class="cell-sub">@m.OriginBranchName</small></td>
+                        <td>@m.DestinationBranchCode<small class="cell-sub">@m.DestinationBranchName · @PortalText.BranchType(m.DestinationBranchType)</small></td>
+                        <td>
+                            @m.Items
+                            @if (m.Status is "Dispatched" or "Closed") { <small class="cell-sub">@m.Received received@(m.Missing > 0 ? $" · {m.Missing} missing" : "")</small> }
+                        </td>
+                        <td>@(m.VehicleNumber ?? "—")<small class="cell-sub">@m.DriverName</small></td>
+                        <td class="nowrap">@(m.DispatchedUtc is { } d ? Time.DateTimeText(d) : "—")</td>
+                        <td class="col-actions"><a class="btn btn-ghost btn-sm" href="/admin/manifests/@m.Id">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && manifests.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No manifests" Text="Create a manifest to send shipments to another branch or hub." IconName="warehouse" />
+        }
+    </div>
+</section>
+
+<ConfirmDialog @bind-Open="createOpen" Title="New dispatch manifest" ConfirmText="Create manifest" Busy="busy" CanConfirm="@(destinationId != "" && (!isAdmin || originId != ""))" OnConfirm="CreateAsync">
+    @if (isAdmin)
+    {
+        <label>From (origin)
+            <select @bind="originId">
+                <option value="">Choose…</option>
+                @foreach (var b in branches.Where(x => x.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }
+            </select>
+        </label>
+    }
+    else
+    {
+        <p class="muted">From <strong>@(branches.FirstOrDefault(b => b.Id == ownBranch)?.Name ?? "your branch")</strong></p>
+    }
+    <label>To (destination)
+        <select @bind="destinationId">
+            <option value="">Choose…</option>
+            @foreach (var b in destinations.Where(x => x.Id.ToString() != (isAdmin ? originId : ownBranch?.ToString()))) { <option value="@b.Id">@b.Code · @b.Name · @PortalText.BranchType(b.Type)</option> }
+        </select>
+    </label>
+    <div class="grid-2">
+        <label>Vehicle number <span class="opt">optional</span><input @bind="vehicle" maxlength="20" placeholder="e.g. HR26 AB 1234" /></label>
+        <label>Driver <span class="opt">optional</span><input @bind="driver" maxlength="120" /></label>
+    </div>
+    <label>Notes <span class="opt">internal</span><textarea rows="2" maxlength="500" @bind="notes"></textarea></label>
+    <Notice Message="@createProblem?.Message" />
+</ConfirmDialog>

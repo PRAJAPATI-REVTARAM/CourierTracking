@@ -1,0 +1,87 @@
+@page "/admin/branches"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>Branches | CourierTracking</PageTitle>
+
+<PageHeader Title="@(isAdmin ? "Branches & hubs" : "My branch")" Subtitle="@(isAdmin ? "Operating locations, their teams and current workload." : "Your branch's details and workload.")" Crumbs="@([("Organisation", null), ("Branches", null)])">
+    <Actions>
+        @if (isAdmin) { <button type="button" class="btn btn-primary" @onclick="OpenCreate"><Icon Name="plus" Size="16" /> Add branch</button> }
+    </Actions>
+</PageHeader>
+
+<Notice Message="@problem?.Message" />
+
+@if (branches is null)
+{
+    <div class="panel"><Skeleton Rows="5" /></div>
+}
+else
+{
+    <section class="panel filters compact">
+        <div class="filter-grid">
+            <label class="span-2">Search<span class="input-icon"><Icon Name="search" Size="16" /><input type="search" @bind="search" @bind:event="oninput" placeholder="Code, name or city" /></span></label>
+            <label>Type<select @bind="typeFilter"><option value="">All types</option>@foreach (var t in Enum.GetNames<BranchType>()) { <option value="@t">@PortalText.BranchType(t)</option> }</select></label>
+            <label>Status<select @bind="activeFilter"><option value="">All</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+        </div>
+    </section>
+
+    <section class="panel table-panel">
+        <div class="table-scroll">
+            <table class="table">
+                <thead><tr><th scope="col">Branch</th><th scope="col">Type</th><th scope="col">City</th><th scope="col">Manager</th><th scope="col" class="num">Staff</th><th scope="col" class="num">Active shipments</th><th scope="col">Status</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var b in Filtered)
+                    {
+                        <tr @key="b.Id">
+                            <td><a href="/admin/branches/@b.Id"><strong class="mono">@b.Code</strong></a><small class="cell-sub">@b.Name</small></td>
+                            <td><span class="tag">@PortalText.BranchType(b.Type)</span></td>
+                            <td>@b.City</td>
+                            <td>@(b.Managers is { Count: > 0 } m ? string.Join(", ", m) : "—")</td>
+                            <td class="num">@b.StaffCount</td>
+                            <td class="num">@b.ActiveShipments</td>
+                            <td><span class="badge @(b.IsActive ? "badge-success" : "badge-muted")"><span class="badge-dot"></span>@(b.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="col-actions">
+                                <a class="btn btn-ghost btn-sm" href="/admin/branches/@b.Id">Open</a>
+                                @if (isAdmin)
+                                {
+                                    <button type="button" class="icon-btn icon-btn-sm" title="Edit" aria-label="@($"Edit {b.Code}")" @onclick="() => OpenEdit(b)"><Icon Name="edit" Size="15" /></button>
+                                    <button type="button" class="btn btn-link btn-sm" @onclick="() => AskToggle(b)">@(b.IsActive ? "Deactivate" : "Activate")</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!Filtered.Any())
+            {
+                <EmptyState Title="No branches found" Text="@(branches.Count == 0 ? "Add your first branch to start booking shipments." : "Try a different search.")" IconName="building" />
+            }
+        </div>
+    </section>
+}
+
+<ConfirmDialog @bind-Open="formOpen" Wide="true" Title="@(editing is null ? "Add branch" : $"Edit {editing.Code}")" ConfirmText="@(editing is null ? "Create branch" : "Save changes")" Busy="saving" OnConfirm="SaveAsync">
+    <div class="form-grid">
+        @if (editing is null)
+        {
+            <label>Branch code
+                <input @bind="form.Code" maxlength="20" placeholder="e.g. JPR-01" class="mono" />
+                <small class="hint">Permanent: printed on labels.</small>
+                <FieldMessage Problem="formProblem" Field="Code" />
+            </label>
+        }
+        <label>Name<input @bind="form.Name" maxlength="120" /><FieldMessage Problem="formProblem" Field="Name" /></label>
+        <label>Type<select @bind="form.Type">@foreach (var t in Enum.GetNames<BranchType>()) { <option value="@t">@PortalText.BranchType(t)</option> }</select></label>
+        <div class="span-2"><CityPicker Label="City" @bind-CityId="form.CityId" /><FieldMessage Problem="formProblem" Field="CityId" /></div>
+        <label class="span-2">Address<input @bind="form.Address" maxlength="300" /><FieldMessage Problem="formProblem" Field="Address" /></label>
+        <label>Postal code <span class="opt">defaults to the city's</span><input @bind="form.PostalCode" maxlength="12" /><FieldMessage Problem="formProblem" Field="PostalCode" /></label>
+        <label>Contact number <span class="opt">optional</span><input type="tel" @bind="form.ContactNumber" maxlength="20" /><FieldMessage Problem="formProblem" Field="ContactNumber" /></label>
+        <label class="span-2">Operating hours <span class="opt">optional</span><input @bind="form.OperatingHours" maxlength="100" placeholder="Mon–Sat 09:00–19:00" /><FieldMessage Problem="formProblem" Field="OperatingHours" /></label>
+    </div>
+    <Notice Message="@(formProblem is { Errors.Count: 0 } ? formProblem.Message : null)" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="toggleOpen" Title="@($"{(toggling?.IsActive == true ? "Deactivate" : "Activate")} {toggling?.Code}?")" ConfirmText="@(toggling?.IsActive == true ? "Deactivate" : "Activate")" Danger="@(toggling?.IsActive == true)" Busy="saving" OnConfirm="ToggleAsync">
+    <p>@(toggling?.IsActive == true
+        ? "Inactive branches cannot receive new bookings or staff. A branch with active shipments cannot be deactivated."
+        : "The branch becomes available for bookings and staff assignment again.")</p>
+</ConfirmDialog>

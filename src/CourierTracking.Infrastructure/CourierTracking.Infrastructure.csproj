@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CourierTracking.Domain\CourierTracking.Domain.csproj" />
+    <ProjectReference Include="..\CourierTracking.Application\CourierTracking.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 10.0.16 patch level: 10.0.0 carried published security advisories (NU1902/NU1903). -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.21.0" />
+    <!-- Pinned: 6.2.x is MIT-licensed. PDFsharp 6.5 and later are AGPL-3.0; do not upgrade without a licence review. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="6.2.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Noto Sans (SIL Open Font License 1.1, see Reports/Fonts/OFL.txt), embedded in report PDFs: server images have no system fonts. -->
+    <EmbeddedResource Include="Reports\Fonts\NotoSans-Regular.ttf" LogicalName="CourierTracking.Reports.NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Reports\Fonts\NotoSans-Bold.ttf" LogicalName="CourierTracking.Reports.NotoSans-Bold.ttf" />
+  </ItemGroup>
+
+</Project>

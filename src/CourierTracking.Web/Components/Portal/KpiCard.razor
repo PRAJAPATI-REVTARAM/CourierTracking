@@ -1,0 +1,9 @@
+<div class="kpi kpi-@Tone">
+    <div class="kpi-icon" aria-hidden="true"><Icon Name="@IconName" Size="18" /></div>
+    <div class="kpi-body">
+        <span class="kpi-label">@Label</span>
+        <strong class="kpi-value">@Value</strong>
+        @if (Hint is not null) { <span class="kpi-hint">@Hint</span> }
+    </div>
+    @if (Href is not null) { <a class="kpi-link" href="@Href" aria-label="@($"View {Label}")"></a> }
+</div>

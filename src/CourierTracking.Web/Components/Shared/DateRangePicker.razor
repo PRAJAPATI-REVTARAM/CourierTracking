@@ -1,0 +1,32 @@
+@* Date range filter: quick presets or a custom from/to range, in a popover that closes on Escape or an outside click. *@
+<div class="range-picker @(Inline ? "is-inline" : "")" @ref="container">
+    @if (!Inline) { <span class="range-label" id="@labelId">@Label</span> }
+    <button type="button" class="range-btn @(From is null && To is null ? "" : "has-value")" @ref="trigger" aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")"
+            aria-labelledby="@(Inline ? null : labelId + " " + valueId)" @onclick="Toggle">
+        <Icon Name="calendar" Size="16" /><span id="@valueId">@(Inline ? $"{Label}: {Summary}" : Summary)</span><Icon Name="chevron-down" Size="15" />
+    </button>
+    @if (open)
+    {
+        <div class="range-pop" role="dialog" aria-label="@Label dates">
+            <div class="range-presets" role="group" aria-label="Quick ranges">
+                @foreach (var p in Presets)
+                {
+                    var preset = p;
+                    <button type="button" class="@(IsCurrent(preset) ? "on" : "")" aria-pressed="@(IsCurrent(preset) ? "true" : "false")" @onclick="() => ApplyPreset(preset)">@preset.Name</button>
+                }
+            </div>
+            <form class="range-custom" @onsubmit="ApplyCustom" @onsubmit:preventDefault>
+                <span class="range-custom-title">Custom range</span>
+                <div class="range-fields">
+                    <label>From<input type="date" @bind="draftFrom" max="@(AllowFuture ? null : Today.ToString("yyyy-MM-dd"))" /></label>
+                    <label>To<input type="date" @bind="draftTo" max="@(AllowFuture ? null : Today.ToString("yyyy-MM-dd"))" /></label>
+                </div>
+                @if (error is not null) { <small class="field-error" role="alert">@error</small> }
+                <div class="range-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearAsync">Clear</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </div>
+            </form>
+        </div>
+    }
+</div>

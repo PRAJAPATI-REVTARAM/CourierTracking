@@ -1,0 +1,243 @@
+@page "/admin"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>Dashboard | CourierTracking</PageTitle>
+
+<PageHeader Title="Operations dashboard" Crumbs="@([("Workspace", "/admin"), ("Dashboard", null)])">
+    <SubContent>
+        @if (data is not null)
+        {
+            <p class="page-sub">@data.PeriodLabel · @(data.BranchName ?? "All branches") · updated @Time.Time(data.GeneratedUtc)</p>
+        }
+    </SubContent>
+    <Actions>
+        <button type="button" class="btn btn-ghost" @onclick="LoadAsync" disabled="@loading"><Icon Name="refresh" Size="16" /> Refresh</button>
+    </Actions>
+</PageHeader>
+
+<section class="filter-bar" aria-label="Dashboard filters">
+    <div class="segmented" role="radiogroup" aria-label="Period">
+        @foreach (var (key, label) in Presets)
+        {
+            <button type="button" role="radio" aria-checked="@(period == key ? "true" : "false")" class="@(period == key ? "on" : "")" @onclick="() => SelectPeriod(key)">@label</button>
+        }
+    </div>
+    @if (period == "custom")
+    {
+        <div class="inline-fields">
+            <label>From <input type="date" @bind="customFrom" max="@Today" /></label>
+            <label>To <input type="date" @bind="customTo" max="@Today" /></label>
+            <button type="button" class="btn btn-primary btn-sm" @onclick="LoadAsync" disabled="@(customFrom is null || customTo is null)">Apply</button>
+        </div>
+    }
+    @if (isAdmin && branches.Count > 0)
+    {
+        <label class="inline-select"><span class="sr-only">Branch</span>
+            <select @bind="branchId" @bind:after="LoadAsync">
+                <option value="">All branches</option>
+                @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+            </select>
+        </label>
+    }
+</section>
+
+<Notice Message="@problem?.Message" />
+
+@if (data is null)
+{
+    @if (problem is null)
+    {
+        <div class="kpi-grid">@for (var i = 0; i < 8; i++) { <div class="kpi kpi-skeleton"><Skeleton Rows="2" /></div> }</div>
+    }
+}
+else
+{
+    var k = data.Kpis;
+    <h2 class="section-title">Right now</h2>
+    <div class="kpi-grid">
+        <KpiCard Label="Shipments in scope" Value="@PortalText.Number(k.TotalShipments)" IconName="package" Hint="All time" Href="/admin/shipments" />
+        <KpiCard Label="Pending pickup" Value="@PortalText.Number(k.PendingPickup)" IconName="pickup" Tone="neutral" Hint="Booked, scheduled or failed visit" Href="/admin/pickups" />
+        <KpiCard Label="In transit" Value="@PortalText.Number(k.InTransit)" IconName="route" Tone="info" Hint="Picked up, at a hub or moving" Href="/admin/shipments?status=InTransit" />
+        <KpiCard Label="Out for delivery" Value="@PortalText.Number(k.OutForDelivery)" IconName="truck" Tone="warning" Href="/admin/deliveries?tab=out" />
+        <KpiCard Label="Open exceptions" Value="@PortalText.Number(k.Exceptions)" IconName="alert" Tone="@(k.Exceptions > 0 ? "danger" : "neutral")" Hint="On hold, address, damage, missing" Href="/admin/deliveries?tab=exceptions" />
+        <KpiCard Label="Returns in progress" Value="@PortalText.Number(k.ReturnsInProgress)" IconName="undo" Tone="@(k.ReturnsInProgress > 0 ? "warning" : "neutral")" Hint="Travelling back to the sender" Href="/admin/deliveries?tab=returns" />
+        <KpiCard Label="Overdue" Value="@PortalText.Number(k.Delayed)" IconName="hourglass" Tone="@(k.Delayed > 0 ? "danger" : "neutral")" Hint="Past expected delivery date" Href="/admin/shipments?delayed=true" />
+        <KpiCard Label="COD in pipeline" Value="@PortalText.Money(k.CodInPipeline)" IconName="wallet" Hint="To collect on active shipments" />
+        <KpiCard Label="Active branches" Value="@PortalText.Number(k.ActiveBranches)" IconName="building" Href="@(isAdmin ? "/admin/branches" : null)" />
+    </div>
+
+    <h2 class="section-title">@data.PeriodLabel</h2>
+    <div class="kpi-grid">
+        <KpiCard Label="Bookings" Value="@PortalText.Number(k.Bookings)" IconName="plus" Tone="info" />
+        <KpiCard Label="Delivered" Value="@PortalText.Number(k.Delivered)" IconName="check" Tone="success" />
+        <KpiCard Label="Failed attempts" Value="@PortalText.Number(k.FailedDeliveryAttempts)" IconName="alert" Tone="@(k.FailedDeliveryAttempts > 0 ? "danger" : "neutral")" />
+        <KpiCard Label="Returned" Value="@PortalText.Number(k.Returned)" IconName="undo" />
+        <KpiCard Label="Cancelled" Value="@PortalText.Number(k.Cancelled)" IconName="cancel" />
+        <KpiCard Label="Delivery success" Value="@PortalText.Percent(k.DeliveryAttemptSuccessRate)" IconName="trending" Tone="success" Hint="Delivered ÷ delivery attempts" />
+        <KpiCard Label="Average delivery time" Value="@(k.AverageDeliveryHours is { } h ? $"{h:0.#} h" : "—")" IconName="clock" Hint="Booking to delivery" />
+        <KpiCard Label="SLA compliance" Value="@PortalText.Percent(k.SlaCompliance)" IconName="shield" Tone="success" Hint="@(k.SlaMeasured == 0 ? "No deliveries with an expected date" : $"On or before expected date · {k.SlaMeasured} measured")" />
+    </div>
+
+    @if (billing is { } f)
+    {
+        <h2 class="section-title">Billing</h2>
+        <div class="kpi-grid">
+            <KpiCard Label="Invoiced" Value="@PortalText.Money(f.Invoiced)" IconName="receipt" Tone="info" Hint="@($"Issued {data.PeriodLabel.ToLowerInvariant()}, excluding void")" Href="/admin/invoices" />
+            <KpiCard Label="Collected" Value="@PortalText.Money(f.Collected)" IconName="check" Tone="success" Hint="Payments less refunds in the period" />
+            <KpiCard Label="Outstanding" Value="@PortalText.Money(f.Outstanding)" IconName="wallet" Tone="@(f.Outstanding > 0 ? "warning" : "neutral")" Hint="Unpaid balance on open invoices" Href="/admin/invoices?status=open" />
+            <KpiCard Label="Overdue" Value="@PortalText.Money(f.Overdue)" IconName="hourglass" Tone="@(f.OverdueInvoices > 0 ? "danger" : "neutral")" Hint="@($"{f.OverdueInvoices} invoice(s) past due date")" />
+            <KpiCard Label="COD cash held" Value="@PortalText.Money(f.CodHeld)" IconName="truck" Tone="@(f.CodHeld > 0 ? "warning" : "neutral")" Hint="Collected, not yet paid out to senders" Href="/admin/cod" />
+            <KpiCard Label="Not yet invoiced" Value="@PortalText.Money(f.Unbilled)" IconName="calculator" Hint="Priced shipments not on an invoice" Href="/admin/invoices/new" />
+        </div>
+    }
+
+    <div class="grid-2-1">
+        <section class="panel">
+            <header class="panel-head"><div><h2>Bookings and deliveries</h2><p>Per day, @Time.ZoneLabel</p></div></header>
+            @if (data.Daily.All(d => d.Booked == 0 && d.Delivered == 0))
+            {
+                <EmptyState Title="No bookings or deliveries in this period" IconName="trending" />
+            }
+            else
+            {
+                <TrendChart Days="data.Daily" AriaLabel="@($"Daily bookings and deliveries, {data.PeriodLabel}")" />
+            }
+        </section>
+        <section class="panel">
+            <header class="panel-head"><div><h2>Current status mix</h2><p>All shipments in scope</p></div></header>
+            <BarList Items="@StatusItems" AriaLabel="Shipments by current status" />
+        </section>
+    </div>
+
+    <h2 class="section-title">Last 12 months</h2>
+    <p class="section-note">Calendar months, @Time.ZoneLabel. The branch filter applies; the period filter does not.</p>
+    @if (trends is null)
+    {
+        <div class="grid-3">@for (var i = 0; i < 3; i++) { <section class="panel"><Skeleton Rows="5" /></section> }</div>
+    }
+    else
+    {
+        <div class="grid-3">
+            <section class="panel">
+                <header class="panel-head"><div><h2>Bookings and deliveries</h2><p>Per month</p></div></header>
+                @if (trends.Months.All(m => m.Booked == 0 && m.Delivered == 0))
+                {
+                    <EmptyState Title="No bookings or deliveries in the last 12 months" IconName="trending" />
+                }
+                else
+                {
+                    <ColumnChart Points="@MonthlyVolume" Series="@VolumeSeries" FirstColumn="Month" AriaLabel="Bookings and deliveries per month, last 12 months" />
+                }
+            </section>
+            <section class="panel">
+                <header class="panel-head"><div><h2>Delivery success and SLA</h2><p>Share of delivery attempts that succeeded; share delivered on time</p></div></header>
+                @if (trends.Months.All(m => m.DeliverySuccessRate is null && m.SlaCompliance is null))
+                {
+                    <EmptyState Title="No delivery attempts in the last 12 months" IconName="shield" />
+                }
+                else
+                {
+                    <LineChart Points="@MonthlyRates" Series="@RateSeries" FixedMax="100" FirstColumn="Month" ValueFormat="@(v => PortalText.Percent(v))" TickFormat="@(v => $"{v:0}%")" AriaLabel="Delivery success rate and SLA compliance per month, last 12 months" />
+                }
+            </section>
+            <section class="panel">
+                <header class="panel-head"><div><h2>Revenue</h2><p>Invoiced (by issue date) and collected (payments less refunds)</p></div></header>
+                @if (trends.Months.All(m => m.Invoiced == 0 && m.Collected == 0))
+                {
+                    <EmptyState Title="No invoices or payments in the last 12 months" IconName="receipt" />
+                }
+                else
+                {
+                    <ColumnChart Points="@MonthlyRevenue" Series="@RevenueSeries" FirstColumn="Month" ValueFormat="@(v => PortalText.Money((decimal)v))" TickFormat="@(v => PortalText.CompactMoney((decimal)v))" AriaLabel="Invoiced and collected per month, last 12 months" />
+                }
+            </section>
+        </div>
+    }
+
+    <div class="grid-2-1">
+        @if (data.Branches.Count > 0)
+        {
+            <section class="panel">
+                <header class="panel-head"><div><h2>Branch performance</h2><p>@data.PeriodLabel; active and overdue are current</p></div></header>
+                <div class="table-scroll">
+                    <table class="table">
+                        <thead><tr><th scope="col">Branch</th><th scope="col" class="num">Booked</th><th scope="col" class="num">Delivered</th><th scope="col" class="num">Active</th><th scope="col" class="num">Overdue</th><th scope="col" class="num">On time</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in data.Branches)
+                            {
+                                <tr>
+                                    <td>@if (b.BranchId is { } id && isAdmin) { <a href="/admin/branches/@id"><strong>@b.BranchCode</strong> @b.BranchName</a> } else { <span><strong>@b.BranchCode</strong> @b.BranchName</span> }</td>
+                                    <td class="num">@b.Booked</td><td class="num">@b.Delivered</td><td class="num">@b.Active</td>
+                                    <td class="num">@if (b.Delayed > 0) { <span class="text-danger">@b.Delayed</span> } else { <text>0</text> }</td>
+                                    <td class="num">@PortalText.Percent(b.DeliveredOnTimeRate)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+        <section class="panel">
+            <header class="panel-head"><div><h2>Top destinations</h2><p>Bookings, @data.PeriodLabel.ToLowerInvariant()</p></div></header>
+            @if (data.TopDestinations.Count == 0)
+            {
+                <EmptyState Title="No bookings in this period" IconName="map-pin" />
+            }
+            else
+            {
+                <BarList Items="@(data.TopDestinations.Select(c => (c.City, c.Count, (string?)null)).ToList())" AriaLabel="Top destination cities" />
+            }
+        </section>
+    </div>
+
+    <div class="grid-2-1">
+        <section class="panel">
+            <header class="panel-head"><div><h2>Recent bookings</h2></div><a class="link" href="/admin/shipments">View all</a></header>
+            @if (data.Recent.Count == 0)
+            {
+                <EmptyState Title="No shipments yet" IconName="package"><a class="btn btn-primary btn-sm" href="/admin/new">Create a shipment</a></EmptyState>
+            }
+            else
+            {
+                <div class="table-scroll">
+                    <table class="table">
+                        <thead><tr><th scope="col">Tracking</th><th scope="col">Route</th><th scope="col">Status</th><th scope="col">Booked</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in data.Recent)
+                            {
+                                <tr>
+                                    <td><a class="mono" href="/admin/shipment/@s.Id">@s.TrackingNumber</a><small class="cell-sub">@s.ReceiverName</small></td>
+                                    <td>@City(s.OriginCity) → @City(s.DestinationCity)</td>
+                                    <td><StatusBadge Status="@s.Status" Delayed="s.IsDelayed" /></td>
+                                    <td class="nowrap">@Time.Date(s.BookedUtc)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="panel">
+            <header class="panel-head"><div><h2>Overdue alerts</h2><p>Most overdue first</p></div>@if (data.DelayedAlerts.Count > 0) { <a class="link" href="/admin/shipments?delayed=true">View all</a> }</header>
+            @if (data.DelayedAlerts.Count == 0)
+            {
+                <EmptyState Title="Nothing overdue" Text="Every active shipment is within its expected delivery date." IconName="check" />
+            }
+            else
+            {
+                <ul class="alert-list">
+                    @foreach (var s in data.DelayedAlerts)
+                    {
+                        <li>
+                            <span class="alert-icon" aria-hidden="true"><Icon Name="alert" Size="16" /></span>
+                            <div>
+                                <a class="mono" href="/admin/shipment/@s.Id">@s.TrackingNumber</a>
+                                <small>@PortalText.Status(s.Status) · to @City(s.DestinationCity)</small>
+                            </div>
+                            <span class="alert-due">Due @PortalText.Date(s.ExpectedDeliveryDate)</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+}

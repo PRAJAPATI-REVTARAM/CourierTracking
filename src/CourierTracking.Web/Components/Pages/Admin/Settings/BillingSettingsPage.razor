@@ -1,0 +1,122 @@
+@page "/admin/settings/billing"
+@attribute [Authorize(Roles = "Admin")]
+<PageTitle>Pricing & tax | CourierTracking</PageTitle>
+
+<PageHeader Title="Pricing & tax" Subtitle="Company billing details, tax, surcharges and the rate cards used to price every booking."
+            Crumbs="@([("Settings", null), ("Pricing & tax", null)])" />
+
+<Notice Message="@problem?.Message" />
+
+@if (form is null)
+{
+    @if (problem is null) { <section class="panel"><Skeleton Rows="8" /></section> }
+}
+else
+{
+    <div class="grid-2-1 align-start">
+        <section class="panel">
+            <header class="panel-head"><div><h2>Billing settings</h2><p>Last changed @Time.DateTimeText(form.UpdatedUtc). Changes apply to new prices; issued invoices keep the values they were issued with.</p></div></header>
+            <h3 class="form-subtitle">Seller (printed on invoices)</h3>
+            <div class="grid-2">
+                <label class="span-all">Legal name<input @bind="sellerName" maxlength="200" placeholder="Required before invoices can be issued" /></label>
+                <label>GSTIN <span class="opt">optional</span><input @bind="sellerTaxId" maxlength="15" class="mono" autocomplete="off" /></label>
+                <label>State <span class="opt">decides CGST + SGST or IGST</span>
+                    <select @bind="sellerStateId">
+                        <option value="">Not set</option>
+                        @foreach (var s in states) { <option value="@s.Id">@s.Name</option> }
+                    </select>
+                </label>
+                <label class="span-all">Registered address<textarea rows="2" maxlength="500" @bind="sellerAddress"></textarea></label>
+                <label>Payment terms (days)<input type="number" min="0" max="365" @bind="paymentTermsDays" /></label>
+                <label class="span-all">Invoice footer <span class="opt">bank details, terms</span><textarea rows="2" maxlength="1000" @bind="invoiceFooter"></textarea></label>
+            </div>
+            <h3 class="form-subtitle">Tax</h3>
+            <div class="grid-2">
+                <label>Tax name<input @bind="taxName" maxlength="20" placeholder="GST" /></label>
+                <label>Rate (%)<input type="number" min="0" max="100" step="0.01" @bind="taxRate" /></label>
+                <label class="check-field span-all"><input type="checkbox" @bind="splitTax" /> Split into CGST and SGST when the customer is in the seller's state (India GST); otherwise charge IGST</label>
+            </div>
+            <h3 class="form-subtitle">Surcharges</h3>
+            <div class="grid-2">
+                <label>Fuel surcharge (% of freight)<input type="number" min="0" max="100" step="0.01" @bind="fuelPercent" /></label>
+                <label>COD fee (% of COD amount)<input type="number" min="0" max="100" step="0.01" @bind="codPercent" /></label>
+                <label>Minimum COD fee (₹)<input type="number" min="0" step="0.01" @bind="codMinimum" /></label>
+            </div>
+            <Notice Message="@saveProblem?.Message" />
+            <div class="form-actions">
+                <span class="muted">Rates are stored as entered; nothing is hard-coded.</span>
+                <button type="button" class="btn btn-primary" disabled="@busy" @onclick="SaveAsync"><Icon Name="check-plain" Size="16" /> @(busy ? "Saving…" : "Save settings")</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <header class="panel-head"><div><h2>How a price is built</h2></div></header>
+            <ol class="steps">
+                <li>Chargeable weight is the higher of actual and volumetric weight.</li>
+                <li>The rate card for the service and zone gives the freight: base price up to the base weight, plus a price per extra step.</li>
+                <li>Fuel surcharge is added on freight, then the COD fee on cash-on-delivery bookings.</li>
+                <li>Managers and administrators can add charges or a discount to a shipment until it is invoiced.</li>
+                <li>@(splitTax ? $"{taxName} at {PortalText.Rate(taxRate)} is charged on the taxable value, split CGST/SGST within the seller's state." : $"{taxName} at {PortalText.Rate(taxRate)} is charged on the taxable value.")</li>
+            </ol>
+            <p class="hint">Zones: <strong>Local</strong> is the same city, <strong>Within state</strong> the same state, <strong>National</strong> anything else.</p>
+        </section>
+    </div>
+
+    <section class="panel table-panel">
+        <header class="panel-head">
+            <div><h2>Rate cards</h2><p>One card per service and zone. A booking with no active card is saved without a price until a card is added and it is repriced.</p></div>
+            <button type="button" class="btn btn-primary btn-sm" @onclick="() => OpenCard(null)"><Icon Name="plus" Size="15" /> Add rate card</button>
+        </header>
+        <div class="table-scroll">
+            <table class="table">
+                <thead><tr><th scope="col">Service</th><th scope="col">Zone</th><th scope="col" class="num">Base</th><th scope="col" class="num">Each extra</th><th scope="col" class="num">Minimum</th><th scope="col">Status</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var c in cards)
+                    {
+                        <tr @key="c.Id" class="@(c.IsActive ? "" : "row-disabled")">
+                            <td><strong>@PortalText.Service(c.ServiceType)</strong></td>
+                            <td>@c.ZoneLabel</td>
+                            <td class="num nowrap">@PortalText.Money(c.BasePrice)<small class="cell-sub">up to @PortalText.Weight(c.BaseWeightKg)</small></td>
+                            <td class="num nowrap">@PortalText.Money(c.AdditionalStepPrice)<small class="cell-sub">per @PortalText.Weight(c.AdditionalWeightStepKg)</small></td>
+                            <td class="num nowrap">@PortalText.Money(c.MinimumCharge)</td>
+                            <td><span class="badge badge-@(c.IsActive ? "success" : "muted")">@(c.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenCard(c)"><Icon Name="edit" Size="14" /> Edit</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (cards.Count == 0)
+            {
+                <EmptyState Title="No rate cards yet" Text="Add a card for each service and zone you sell. Until then bookings are saved without a price." IconName="calculator" />
+            }
+        </div>
+    </section>
+}
+
+<ConfirmDialog @bind-Open="cardOpen" Title="@(editing is null ? "Add rate card" : $"Edit {PortalText.Service(editing.ServiceType)} · {editing.ZoneLabel}")" ConfirmText="Save rate card" Busy="busy" OnConfirm="SaveCardAsync">
+    @if (editing is null)
+    {
+        <div class="grid-2">
+            <label>Service
+                <select @bind="cardService">
+                    @foreach (var s in Enum.GetNames<ServiceType>()) { <option value="@s">@PortalText.Service(s)</option> }
+                </select>
+            </label>
+            <label>Zone
+                <select @bind="cardZone">
+                    @foreach (var z in Enum.GetNames<PricingZone>()) { <option value="@z">@PortalText.Zone(z)</option> }
+                </select>
+            </label>
+        </div>
+    }
+    <div class="grid-2">
+        <label>Base weight (kg)<input type="number" min="0.001" step="0.001" @bind="cardBaseWeight" /></label>
+        <label>Base price (₹)<input type="number" min="0" step="0.01" @bind="cardBasePrice" /></label>
+        <label>Extra weight step (kg)<input type="number" min="0.001" step="0.001" @bind="cardStepWeight" /></label>
+        <label>Price per extra step (₹)<input type="number" min="0" step="0.01" @bind="cardStepPrice" /></label>
+        <label>Minimum freight (₹)<input type="number" min="0" step="0.01" @bind="cardMinimum" /></label>
+        <label class="check-field"><input type="checkbox" @bind="cardActive" /> Active</label>
+    </div>
+    <p class="hint">Example: @PortalText.Weight(2.6m) costs @PortalText.Money(Example(2.6m)) before surcharges and tax.</p>
+    <Notice Message="@cardProblem?.Message" />
+</ConfirmDialog>

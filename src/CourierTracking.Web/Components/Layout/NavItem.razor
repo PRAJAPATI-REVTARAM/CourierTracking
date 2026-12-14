@@ -1,0 +1,2 @@
+@* One sidebar link. MainLayout decides whether it is the active page. *@
+<a href="@Href" class="nav-item @(Active ? "active" : "")" aria-current="@(Active ? "page" : null)"><Icon Name="@IconName" Size="18" /><span>@Label</span></a>

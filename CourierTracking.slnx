@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CourierTracking.Api/CourierTracking.Api.csproj" />
+    <Project Path="src/CourierTracking.Application/CourierTracking.Application.csproj" />
+    <Project Path="src/CourierTracking.Contracts/CourierTracking.Contracts.csproj" />
+    <Project Path="src/CourierTracking.Domain/CourierTracking.Domain.csproj" />
+    <Project Path="src/CourierTracking.Infrastructure/CourierTracking.Infrastructure.csproj" />
+    <Project Path="src/CourierTracking.Web/CourierTracking.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CourierTracking.ArchitectureTests/CourierTracking.ArchitectureTests.csproj" />
+    <Project Path="tests/CourierTracking.IntegrationTests/CourierTracking.IntegrationTests.csproj" />
+    <Project Path="tests/CourierTracking.UnitTests/CourierTracking.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="global.json" />
+  </Folder>
+</Solution>

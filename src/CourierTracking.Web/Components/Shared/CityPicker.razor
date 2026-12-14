@@ -1,0 +1,41 @@
+@* Searchable city field (ARIA combobox with a list box). Type part of a city, state or PIN code; arrow keys move through
+   the matches, Enter picks one, Escape closes the list. Leaving the field without picking keeps the previous city. *@
+<div class="city-picker" @ref="container">
+    <label class="city-label" for="@inputId">@Label @if (Required) { <span class="required-mark" aria-hidden="true">*</span> }</label>
+    <div class="combo @(open ? "is-open" : "")">
+        <Icon Name="map-pin" Size="16" />
+        <input id="@inputId" @ref="input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+               aria-autocomplete="list" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId" aria-required="@(Required ? "true" : "false")"
+               aria-activedescendant="@(open && active >= 0 && active < matches.Count ? OptionId(active) : null)" aria-describedby="@hintId"
+               placeholder="@Placeholder" value="@text" disabled="@(loadFailed || Disabled)"
+               @oninput="OnInput" @onfocus="OnFocus" @onclick="OnFocus" />
+        @if (CityId is not null && !Disabled)
+        {
+            <button type="button" class="combo-clear" aria-label="Clear @Label.ToLowerInvariant()" @onclick="Clear"><Icon Name="x" Size="15" /></button>
+        }
+    </div>
+    <span id="@hintId" class="sr-only">Type to search cities by name, state or PIN code.</span>
+    @if (open)
+    {
+        <ul class="combo-list" id="@listId" role="listbox" aria-label="@Label">
+            @if (matches.Count == 0)
+            {
+                <li class="combo-empty" role="presentation">No active city matches “@text.Trim()”. Administrators can add cities under Location masters.</li>
+            }
+            @for (var i = 0; i < matches.Count; i++)
+            {
+                var index = i;
+                var c = matches[i];
+                <li id="@OptionId(i)" role="option" aria-selected="@(c.Id == CityId ? "true" : "false")" class="@(i == active ? "is-active" : "") @(c.Id == CityId ? "is-selected" : "")"
+                    @onmousedown="() => Pick(c)" @onmousedown:preventDefault @onmousemove="() => active = index">
+                    <strong>@c.Name</strong><span>@c.StateName@(c.CountryName == "India" ? "" : $", {c.CountryName}")@(c.PostalCode is null ? "" : $" · {c.PostalCode}")</span>
+                </li>
+            }
+        </ul>
+    }
+    @if (loadFailed)
+    {
+        <small class="field-error">Cities could not be loaded. Reload the page to try again.</small>
+    }
+    <span class="sr-only" role="status" aria-live="polite">@status</span>
+</div>

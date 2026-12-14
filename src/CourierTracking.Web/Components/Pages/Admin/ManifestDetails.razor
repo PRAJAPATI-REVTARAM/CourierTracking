@@ -1,0 +1,142 @@
+@page "/admin/manifests/{Id:guid}"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>@(m?.Manifest.Number ?? "Manifest") | CourierTracking</PageTitle>
+
+@if (loadProblem is not null)
+{
+    <PageHeader Title="Manifest unavailable" Crumbs="@([("Manifests", "/admin/manifests"), ("Unavailable", null)])" />
+    <Notice Message="@loadProblem.Message"><a href="/admin/manifests">Back to manifests</a></Notice>
+}
+else if (m is null)
+{
+    <div class="panel"><Skeleton Rows="8" /></div>
+}
+else
+{
+    var x = m.Manifest;
+    <PageHeader Title="@x.Number" Crumbs="@([("Manifests", "/admin/manifests"), (x.Number, null)])">
+        <SubContent>
+            <div class="header-meta">
+                <span class="badge badge-@PortalText.ManifestTone(x.Status)"><span class="badge-dot" aria-hidden="true"></span>@x.Status</span>
+                <span><Icon Name="route" Size="15" /> @x.OriginBranchCode → @x.DestinationBranchCode (@PortalText.BranchType(x.DestinationBranchType))</span>
+                @if (x.VehicleNumber is not null) { <span><Icon Name="truck" Size="15" /> @x.VehicleNumber@(x.DriverName is null ? "" : $" · {x.DriverName}")</span> }
+            </div>
+        </SubContent>
+        <Actions>
+            <a class="btn btn-ghost" href="/admin/manifests/@Id/print" target="_blank" rel="noopener"><Icon Name="printer" Size="16" /> Print</a>
+            @if (m.CanLoad)
+            {
+                <button type="button" class="btn btn-danger-ghost" disabled="@busy" @onclick="() => cancelOpen = true"><Icon Name="cancel" Size="16" /> Cancel</button>
+                <button type="button" class="btn btn-primary" disabled="@(busy || m.Items.Count == 0)" @onclick="() => dispatchOpen = true"><Icon Name="truck" Size="16" /> Dispatch @m.Items.Count</button>
+            }
+            @if (m.CanReceive)
+            {
+                <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="OpenClose"><Icon Name="check-plain" Size="16" /> Close manifest</button>
+            }
+        </Actions>
+    </PageHeader>
+
+    <div class="kpi-grid kpi-grid-compact">
+        <KpiCard Label="Shipments" Value="@x.Items.ToString()" IconName="package" Tone="info" />
+        <KpiCard Label="Received" Value="@x.Received.ToString()" IconName="check" Tone="success" />
+        <KpiCard Label="Still expected" Value="@(m.Items.Count(i => i.ItemStatus == "Loaded") is var open && x.Status == "Dispatched" ? open.ToString() : "—")" IconName="hourglass" Tone="warning" />
+        <KpiCard Label="Missing" Value="@x.Missing.ToString()" IconName="alert" Tone="@(x.Missing > 0 ? "danger" : "neutral")" />
+    </div>
+
+    @if (m.CanLoad || m.CanReceive)
+    {
+        <section class="panel panel-accent scan-panel">
+            <form @onsubmit="ScanAsync" @onsubmit:preventDefault class="scan-form">
+                <label for="scan" class="scan-label"><Icon Name="barcode" Size="18" /> @(m.CanLoad ? "Scan to load" : "Scan to receive")</label>
+                <input id="scan" class="scan-input mono" @bind="scan" maxlength="40" autocomplete="off" placeholder="Scan the label barcode or type a tracking number" disabled="@busy" />
+                @* Not disabled while the box is empty: browsers skip Enter-key submission when the submit button is disabled, which would drop the first handheld-scanner read. *@
+                <button type="submit" class="btn btn-primary" disabled="@busy">@(m.CanLoad ? "Load" : "Receive")</button>
+            </form>
+            @if (lastScan is not null)
+            {
+                <p class="scan-result @(lastScanOk ? "ok" : "bad")" role="status"><Icon Name="@(lastScanOk ? "check" : "alert")" Size="16" /> @lastScan</p>
+            }
+            <p class="hint">@(m.CanLoad
+                ? "Only shipments held by this branch that are ready to move can be loaded. A shipment can be on one open or dispatched manifest at a time."
+                : "Each scan moves the shipment into your branch's custody. Close the manifest when everything is in, or record the rest as missing.")</p>
+        </section>
+    }
+    else if (x.Status == "Dispatched")
+    {
+        <Notice Kind="info" Message="@($"In transit to {x.DestinationBranchName}. The destination branch scans shipments in on arrival.")" />
+    }
+
+    <Notice Message="@actionProblem?.Message" />
+
+    <div class="@(m.CanLoad ? "grid-2-1 align-start" : "")">
+        <section class="panel table-panel">
+            <header class="panel-head"><div><h2>On this manifest</h2><p>@(m.Notes ?? "")</p></div></header>
+            <div class="table-scroll">
+                <table class="table">
+                    <thead><tr><th scope="col">Tracking</th><th scope="col">Shipment</th><th scope="col">Item</th><th scope="col">Route</th><th scope="col">Pcs / kg</th><th scope="col">Payment</th><th scope="col">@(x.Status == "Open" ? "Loaded" : "Received")</th>@if (m.CanLoad) { <th scope="col" class="col-actions"><span class="sr-only">Remove</span></th> }</tr></thead>
+                    <tbody>
+                        @foreach (var i in m.Items)
+                        {
+                            <tr @key="i.ShipmentId" class="@(i.ShipmentId == highlight ? "is-selected" : "")">
+                                <td><a class="mono strong" href="/admin/shipment/@i.ShipmentId">@i.TrackingNumber</a>@if (i.IsReturn) { <small class="cell-sub">Return</small> }</td>
+                                <td><StatusBadge Status="@i.ShipmentStatus" /></td>
+                                <td><span class="badge badge-@(i.ItemStatus switch { "Received" => "success", "Missing" => "danger", _ => "info" })">@i.ItemStatus</span></td>
+                                <td>@City(i.OriginCity) → @City(i.DestinationCity)</td>
+                                <td class="nowrap">@i.Pieces / @PortalText.RecordedWeight(i.ChargeableWeightKg)</td>
+                                <td>@PortalText.Payment(i.PaymentMode)@if (i.CodAmount > 0) { <small class="cell-sub">@PortalText.Money(i.CodAmount)</small> }</td>
+                                <td class="nowrap">@(x.Status == "Open" ? Time.Time(i.LoadedUtc) : i.ReceivedUtc is { } r ? Time.DateTimeText(r) : "—")</td>
+                                @if (m.CanLoad) { <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => UnloadAsync(i)" aria-label="@($"Remove {i.TrackingNumber}")">Remove</button></td> }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (m.Items.Count == 0)
+                {
+                    <EmptyState Title="Nothing loaded yet" Text="Scan labels or pick from the list of shipments ready at this branch." IconName="package" />
+                }
+            </div>
+        </section>
+
+        @if (m.CanLoad)
+        {
+            <section class="panel">
+                <header class="panel-head"><div><h2>Ready at @x.OriginBranchCode</h2><p>Picked up, received or returning shipments not on another manifest.</p></div>
+                    <button type="button" class="btn btn-ghost btn-sm" @onclick="LoadCandidatesAsync"><Icon Name="refresh" Size="14" /></button></header>
+                @if (candidates is null) { <Skeleton Rows="3" /> }
+                else if (candidates.Count == 0) { <p class="muted">No other shipments are ready to move.</p> }
+                else
+                {
+                    <ul class="candidate-list">
+                        @foreach (var c in candidates)
+                        {
+                            <li @key="c.ShipmentId">
+                                <div><span class="mono strong">@c.TrackingNumber</span><small class="cell-sub">@PortalText.Status(c.Status) · @City(c.DestinationCity) · @c.Pieces pc@(c.IsReturn ? " · return" : "")</small></div>
+                                <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => LoadAsync(c.TrackingNumber)"><Icon Name="plus" Size="14" /> Add</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        }
+    </div>
+
+    <ConfirmDialog @bind-Open="dispatchOpen" Title="@($"Dispatch {x.Number}?")" ConfirmText="Dispatch" Busy="busy" OnConfirm="DispatchAsync">
+        <p>@m.Items.Count shipment@(m.Items.Count == 1 ? "" : "s") will leave @x.OriginBranchName for @x.DestinationBranchName. Customers will see them in transit. The manifest cannot be changed afterwards.</p>
+    </ConfirmDialog>
+
+    <ConfirmDialog @bind-Open="cancelOpen" Title="@($"Cancel {x.Number}?")" ConfirmText="Cancel manifest" CancelText="Keep it" Danger="true" Busy="busy" OnConfirm="CancelAsync">
+        <p>The shipments stay at @x.OriginBranchCode and can be loaded onto another manifest.</p>
+    </ConfirmDialog>
+
+    <ConfirmDialog @bind-Open="closeOpen" Title="@($"Close {x.Number}?")" ConfirmText="@(Outstanding > 0 ? "Close and record missing" : "Close manifest")" Danger="@(Outstanding > 0)" Busy="busy" CanConfirm="@(Outstanding == 0 || shortagesConfirmed)" OnConfirm="CloseAsync">
+        @if (Outstanding > 0)
+        {
+            <p><strong>@Outstanding shipment@(Outstanding == 1 ? " has" : "s have") not been scanned in.</strong> @(Outstanding == 1 ? "It" : "They") will be marked as lost and investigated. Customers see "Under investigation", never the word lost.</p>
+            <label class="check-field"><input type="checkbox" @bind="shortagesConfirmed" /> I checked the vehicle; record these shipments as missing</label>
+        }
+        else
+        {
+            <p>Every shipment has been received.</p>
+        }
+    </ConfirmDialog>
+}

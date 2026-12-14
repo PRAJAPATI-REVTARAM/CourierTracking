@@ -1,0 +1,26 @@
+<CascadingValue Name="ClientAddress" Value="ClientAddress" IsFixed="true">
+<CascadingValue Name="InitialTheme" Value="Theme" IsFixed="true">
+<CascadingValue Name="ThemeChoice" Value="ThemeChoice" IsFixed="true">
+    <CascadingAuthenticationState>
+        <Router AppAssembly="typeof(Program).Assembly">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                    <NotAuthorized Context="denied">
+                        @if (denied.User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="card access-card"><h1>Access restricted</h1><p>Your role does not include this page.</p><a class="btn" href="/admin/shipments">Go to shipments</a></div>
+                        }
+                        else
+                        {
+                            <div class="card access-card"><h1>Please sign in</h1><p>This page is part of the operations workspace.</p><a class="btn" href="/login">Sign in</a></div>
+                        }
+                    </NotAuthorized>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="routeData" Selector="h1" />
+            </Found>
+            <NotFound><p>Page not found.</p></NotFound>
+        </Router>
+    </CascadingAuthenticationState>
+</CascadingValue>
+</CascadingValue>
+</CascadingValue>

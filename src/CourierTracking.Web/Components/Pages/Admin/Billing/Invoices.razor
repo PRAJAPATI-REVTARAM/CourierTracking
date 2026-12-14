@@ -1,0 +1,70 @@
+@page "/admin/invoices"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+@implements IDisposable
+<PageTitle>Invoices | CourierTracking</PageTitle>
+
+<PageHeader Title="Invoices" Subtitle="Tax invoices for booked shipments, with payments, refunds and balances."
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Invoices", null)])">
+    <Actions>
+        <button type="button" class="btn btn-ghost" @onclick="ExportAsync" disabled="@(exporting || total == 0)"><Icon Name="download" Size="16" /> Export CSV</button>
+        <a class="btn btn-primary" href="/admin/invoices/new"><Icon Name="plus" Size="16" /> New invoice</a>
+    </Actions>
+</PageHeader>
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Invoice status">
+        @foreach (var (code, label) in Statuses)
+        {
+            <button type="button" class="@(status == code ? "on" : "")" aria-pressed="@(status == code ? "true" : "false")" @onclick="() => SetStatus(code)">@label</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <span class="input-icon"><Icon Name="search" Size="16" />
+            <input type="search" aria-label="Search invoices" placeholder="Invoice number, customer or tracking number" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+        </span>
+        <DateRangePicker Label="Issued" Inline="true" From="from" To="to" Today="Time.Today" OnChange="RangeChanged" />
+        @if (isAdmin && branches.Count > 0)
+        {
+            <select aria-label="Branch" @bind="branchId" @bind:after="FiltersChanged">
+                <option value="">All branches</option>
+                @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+            </select>
+        }
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table class="table" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr><th scope="col">Invoice</th><th scope="col">Bill to</th><th scope="col">Status</th><th scope="col">Due</th><th scope="col" class="num">Shipments</th><th scope="col" class="num">Total</th><th scope="col" class="num">Balance</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="8"><Skeleton Rows="5" /></td></tr>
+                }
+                @foreach (var i in items)
+                {
+                    <tr @key="i.Id">
+                        <td><a class="mono strong" href="/admin/invoices/@i.Id">@i.Number</a><small class="cell-sub">Issued @PortalText.Date(i.IssueDate) · @i.BranchCode</small></td>
+                        <td>@i.BillToName<small class="cell-sub">@i.BillToCompany</small></td>
+                        <td><span class="badge badge-@PortalText.InvoiceTone(i.Status, i.Overdue)"><span class="badge-dot" aria-hidden="true"></span>@(i.Overdue ? "Overdue" : PortalText.InvoiceStatus(i.Status))</span></td>
+                        <td class="nowrap">@PortalText.Date(i.DueDate)</td>
+                        <td class="num">@i.Shipments</td>
+                        <td class="num nowrap">@PortalText.Money(i.Total)</td>
+                        <td class="num nowrap">@(i.Status == "Void" ? "—" : PortalText.Money(i.Balance))</td>
+                        <td class="col-actions"><a class="btn btn-ghost btn-sm" href="/admin/invoices/@i.Id">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No invoices found" Text="@(ActiveFilters ? "Try different filters." : "Create an invoice from shipments that have been priced.")" IconName="receipt" />
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" PageChanged="GoToPage" />
+</section>

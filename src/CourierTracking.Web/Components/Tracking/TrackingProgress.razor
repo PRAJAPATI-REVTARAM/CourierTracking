@@ -1,0 +1,20 @@
+
+<section class="track-card" aria-labelledby="track-progress-title">
+    <h3 id="track-progress-title" class="track-card-title">Delivery progress</h3>
+    <ol class="track-steps">
+        @foreach (var stage in Stages)
+        {
+            var isActive = stage.State is TrackingStageStates.Current or TrackingStageStates.Exception;
+            <li class="track-step is-@stage.State" aria-current="@(isActive ? "step" : null)">
+                <span class="track-step-icon">
+                    <Icon Name="@StepIcon(stage)" Size="20" />
+                </span>
+                <span class="track-step-text">
+                    <span class="track-step-title">@stage.Title</span>
+                    <span class="track-step-meta">@(stage.ReachedUtc is { } at ? Time.Date(at) : StateLabel(stage.State))</span>
+                    <span class="sr-only">@StateLabel(stage.State)</span>
+                </span>
+            </li>
+        }
+    </ol>
+</section>

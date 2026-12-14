@@ -1,0 +1,7 @@
+<div class="skeleton-block" aria-busy="true" aria-live="polite">
+    <span class="sr-only">Loading…</span>
+    @for (var i = 0; i < Rows; i++)
+    {
+        <div class="skeleton-line" style="width:@(100 - (i % 3) * 18)%"></div>
+    }
+</div>

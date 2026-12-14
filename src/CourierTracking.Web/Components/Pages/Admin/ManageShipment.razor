@@ -1,0 +1,447 @@
+@page "/admin/shipment/{Id:guid}"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff,DeliveryAgent")]
+<PageTitle>@(s?.TrackingNumber ?? "Shipment") | CourierTracking</PageTitle>
+
+@if (loadProblem is not null)
+{
+    <PageHeader Title="Shipment unavailable" Crumbs="@([("Shipments", "/admin/shipments"), ("Unavailable", null)])" />
+    <Notice Message="@loadProblem.Message"><a href="/admin/shipments">Back to shipments</a></Notice>
+}
+else if (s is null)
+{
+    <div class="panel"><Skeleton Rows="8" /></div>
+}
+else
+{
+    <PageHeader Title="@s.TrackingNumber" Crumbs="@([("Shipments", "/admin/shipments"), (s.TrackingNumber, null)])">
+        <SubContent>
+            <div class="header-meta">
+                <StatusBadge Status="@s.Status" Delayed="s.IsDelayed" />
+                <span><Icon Name="route" Size="15" /> @s.OriginCity → @s.DestinationCity</span>
+                <span><Icon Name="building" Size="15" /> @(s.BranchName ?? "Central / unassigned")@if (s.Operations?.HandlingBranchId is { } held && held != s.BranchId) { <text> · now at @s.Operations.HandlingBranchCode</text> }</span>
+            </div>
+        </SubContent>
+        <Actions>
+            @if (s.CanEdit && canBook) { <a class="btn btn-ghost" href="/admin/shipment/@Id/edit"><Icon Name="edit" Size="16" /> Edit</a> }
+            @if (canBook) { <a class="btn btn-ghost" href="/admin/new?from=@Id"><Icon Name="copy" Size="16" /> Duplicate</a> }
+            <a class="btn btn-ghost" href="/admin/shipment/@Id/label" target="_blank" rel="noopener"><Icon Name="printer" Size="16" /> Label</a>
+            <a class="btn btn-ghost" href="/track/@Uri.EscapeDataString(s.TrackingNumber)" target="_blank" rel="noopener"><Icon Name="external" Size="16" /> Public view</a>
+            @if (s.CanCancel && Manages) { <button type="button" class="btn btn-danger-ghost" @onclick="OpenCancel"><Icon Name="cancel" Size="16" /> Cancel</button> }
+        </Actions>
+    </PageHeader>
+
+    @if (Created)
+    {
+        <div class="created-banner" role="status">
+            <Icon Name="check" Size="22" />
+            <div><span>Shipment booked. Share this tracking number with the customer:</span><strong class="mono">@s.TrackingNumber</strong></div>
+            <a class="btn btn-ghost btn-sm" href="/admin/shipment/@Id/label" target="_blank" rel="noopener"><Icon Name="printer" Size="15" /> Print label</a>
+        </div>
+    }
+    @if (s.Status == "Cancelled")
+    {
+        <Notice Kind="info" Message="@($"Cancelled {(s.CancelledUtc is { } c ? Time.DateTimeText(c) : "")}.")">
+            @if (s.CancellationReason is not null) { <span class="muted"> Internal reason: @s.CancellationReason</span> }
+        </Notice>
+    }
+
+    <div class="grid-2-1 align-start">
+        <div class="stack">
+            <section class="panel">
+                <header class="panel-head"><h2>Booking</h2></header>
+                <dl class="facts">
+                    <div><dt>Service</dt><dd>@PortalText.Service(s.ServiceType)</dd></div>
+                    <div><dt>Type / mode</dt><dd>@s.ShipmentType · @s.TransportMode</dd></div>
+                    <div><dt>Booked</dt><dd>@Time.DateTimeText(s.BookedUtc)</dd></div>
+                    <div><dt>Expected delivery</dt><dd class="@(s.IsDelayed ? "text-danger" : "")">@PortalText.Date(s.ExpectedDeliveryDate)</dd></div>
+                    <div><dt>Delivered</dt><dd>@(s.DeliveredUtc is { } d ? Time.DateTimeText(d) : "—")</dd></div>
+                    <div><dt>Customer account</dt><dd>@if (s.Customer is { } account) { <a href="/admin/customers/@account.Id">@account.Name</a> <span class="mono muted">@account.Code</span> } else { <span>Walk-in</span> }</dd></div>
+                    <div><dt>Customer reference</dt><dd>@(s.ReferenceNumber ?? "—")</dd></div>
+                    <div><dt>Payment</dt><dd>@PortalText.Payment(s.PaymentMode)@(s.CodAmount > 0 ? $" · {PortalText.Money(s.CodAmount)} to collect" : "")</dd></div>
+                    <div><dt>Last changed</dt><dd>@Time.DateTimeText(s.UpdatedUtc ?? s.BookedUtc)</dd></div>
+                </dl>
+            </section>
+
+            <div class="grid-2">
+                @foreach (var (title, c, city) in new[] { ("Sender", s.Sender, s.OriginCity), ("Receiver", s.Receiver, s.DestinationCity) })
+                {
+                    <section class="panel">
+                        <header class="panel-head"><h2>@title</h2></header>
+                        <address class="contact">
+                            <strong>@c.Name</strong>
+                            @if (c.Company is not null) { <span>@c.Company</span> }
+                            @if (c.AddressLine1.Length > 0) { <span>@c.AddressLine1</span> }
+                            @if (c.AddressLine2 is not null) { <span>@c.AddressLine2</span> }
+                            <span>@city @c.PostalCode</span>
+                            @if (c.Mobile.Length > 0) { <a href="tel:@c.Mobile.Replace(" ", "")"><Icon Name="message" Size="14" /> @c.Mobile</a> }
+                            @if (c.Email is not null) { <a href="mailto:@c.Email">@c.Email</a> }
+                        </address>
+                    </section>
+                }
+            </div>
+
+            <section class="panel">
+                <header class="panel-head"><h2>Package</h2>@if (s.Package.IsFragile) { <span class="badge badge-warning"><Icon Name="alert" Size="12" /> Fragile</span> }</header>
+                <dl class="facts">
+                    <div><dt>Contents</dt><dd>@s.Package.Count × @s.Package.PackageType@(s.Package.Description is null ? "" : $" · {s.Package.Description}")</dd></div>
+                    <div><dt>Actual weight</dt><dd>@PortalText.RecordedWeight(s.Package.ActualWeightKg)</dd></div>
+                    <div><dt>Dimensions (per piece)</dt><dd>@(s.Package.LengthCm is null ? "—" : $"{s.Package.LengthCm:0.#} × {s.Package.WidthCm:0.#} × {s.Package.HeightCm:0.#} cm")</dd></div>
+                    <div><dt>Volumetric weight</dt><dd>@PortalText.RecordedWeight(s.Package.VolumetricWeightKg)</dd></div>
+                    <div><dt>Chargeable weight</dt><dd><strong>@PortalText.RecordedWeight(s.Package.ChargeableWeightKg)</strong></dd></div>
+                    <div><dt>Declared value</dt><dd>@PortalText.Money(s.Package.DeclaredValue)</dd></div>
+                    @if (s.Package.SpecialInstructions is not null) { <div class="span-all"><dt>Handling instructions</dt><dd>@s.Package.SpecialInstructions</dd></div> }
+                </dl>
+            </section>
+
+            @if (ops is not null && (ops.DeliveryAttempts.Count > 0 || ops.PickupAttempts.Count > 0))
+            {
+                <section class="panel">
+                    <header class="panel-head"><div><h2>Attempts</h2><p>Reasons and notes are internal and never shown to customers.</p></div></header>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Attempts">
+                        <table class="table table-compact">
+                            <thead><tr><th scope="col">Visit</th><th scope="col">By</th><th scope="col">When</th><th scope="col">Outcome</th><th scope="col">Reason / note</th></tr></thead>
+                            <tbody>
+                                @foreach (var pa in ops.PickupAttempts.OrderBy(a => a.Number))
+                                {
+                                    <tr><td>Pickup @pa.Number</td><td>@(pa.StaffName ?? "—")</td><td class="nowrap">@Time.DateTimeText(pa.AttemptedUtc)</td>
+                                        <td><span class="badge badge-@(pa.Outcome == "Failed" ? "danger" : "success")">@(pa.Outcome == "Failed" ? "Failed" : "Collected")</span></td>
+                                        <td>@(pa.FailureReason ?? "")@if (pa.Note is not null) { <small class="cell-sub">@pa.Note</small> }</td></tr>
+                                }
+                                @foreach (var a in ops.DeliveryAttempts.OrderBy(a => a.Number))
+                                {
+                                    <tr><td>Delivery @a.Number</td><td>@(a.AgentName ?? "—")</td><td class="nowrap">@Time.DateTimeText(a.StartedUtc)@if (a.CompletedUtc is { } done) { <small class="cell-sub">closed @Time.Time(done)</small> }</td>
+                                        <td><span class="badge badge-@(a.Outcome switch { "Delivered" => "success", "Failed" => "danger", _ => "warning" })">@(a.Outcome == "Pending" ? "Out now" : a.Outcome)</span>
+                                            @if (a.OtpIssued) { <small class="cell-sub">Code @(a.OtpVerified ? "confirmed" : $"sent {a.OtpSendCount}×")</small> }</td>
+                                        <td>@(a.FailureReason ?? "")@if (a.Note is not null) { <small class="cell-sub">@a.Note</small> }@if (a.NextAttemptDate is { } next) { <small class="cell-sub">Recipient asked for @PortalText.Date(next)</small> }</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+
+            <section class="panel">
+                <header class="panel-head"><div><h2>Tracking history</h2><p>Recorded events are never edited or removed. Customers see standard wording only.</p></div></header>
+                <ol class="history">
+                    @foreach (var e in History)
+                    {
+                        <li class="tone-@PortalText.StatusTone(e.Status)">
+                            <span class="history-dot" aria-hidden="true"></span>
+                            <div>
+                                <strong>@PortalText.Status(e.Status)</strong> <span class="muted">· @e.Location</span>
+                                <p>@e.Description</p>
+                                <small>@Time.DateTimeText(e.OccurredUtc)@(e.RecordedBy is null ? "" : $" · {e.RecordedBy}")@(e.BranchCode is null ? "" : $" · {e.BranchCode}")</small>
+                            </div>
+                        </li>
+                    }
+                </ol>
+            </section>
+        </div>
+
+        <div class="stack">
+            <Notice Message="@actionProblem?.Message" />
+
+            @if (ops is not null && PortalText.IsHold(s.Status))
+            {
+                <Notice Kind="info" Message="@($"Exception open: {PortalText.Status(s.Status)}. Resuming returns the shipment to “{PortalText.Status(ops.HeldFromStatus ?? "")}”.")" />
+            }
+
+            @if (Actions.Count > 0 || (ManifestHint is not null && !Terminal))
+            {
+                <section class="panel panel-accent">
+                    <header class="panel-head"><div><h2>Next step</h2><p>@NextStepHint</p></div></header>
+                    @if (BlockedReason is not null)
+                    {
+                        <p class="hint blocked-reason"><Icon Name="info" Size="14" /> @BlockedReason</p>
+                    }
+                    @if (Actions.Count > 0)
+                    {
+                    <div class="action-buttons">
+                        @foreach (var a in Actions)
+                        {
+                            <button type="button" class="btn @(a.Primary ? "btn-primary" : a.Danger ? "btn-danger-ghost" : "btn-ghost")" disabled="@(busy || (a.NeedsAssignee && BlockedReason is not null))" @onclick="a.Run">@a.Label</button>
+                        }
+                    </div>
+                    }
+                    @if (ShowsScanControls)
+                    {
+                        <details class="disclosure">
+                            <summary>Scan location and public note</summary>
+                            <CityPicker @key="s.Status" Label="Scan city" Required="false" Placeholder="Branch city (default)" @bind-CityId="scanCityId" />
+                            <small class="hint">Leave empty to use the city of the branch holding the shipment.</small>
+                            <label>Tracking note <span class="opt">optional, staff history only</span><input @bind="description" maxlength="300" placeholder="Leave blank for the standard wording" /></label>
+                        </details>
+                    }
+                    @if (ManifestHint is not null)
+                    {
+                        <p class="hint"><Icon Name="warehouse" Size="14" /> @ManifestHint@if (CanManage) { <text>&#32;</text><a href="/admin/manifests">Open manifests</a> }</p>
+                    }
+                </section>
+            }
+
+            @if (PodOpen && ops is not null)
+            {
+                <section class="panel panel-accent pod-panel" aria-labelledby="pod-title">
+                    <header class="panel-head"><div><h2 id="pod-title">Confirm delivery</h2><p>Proof is stored privately. Customers only see that the shipment was delivered.</p></div></header>
+                    <div class="grid-2">
+                        <label>Received by<input @bind="recipientName" maxlength="160" autocomplete="off" /></label>
+                        <label>Relationship
+                            <select @bind="relationship">
+                                @foreach (var (value, label) in PortalText.Relationships) { <option value="@value">@label</option> }
+                            </select>
+                        </label>
+                    </div>
+                    @if (s.PaymentMode == "CashOnDelivery")
+                    {
+                        <label class="check-field cod-check"><input type="checkbox" @bind="codCollected" /> I collected <strong>@PortalText.Money(s.CodAmount)</strong> in full</label>
+                        <small class="hint">If the recipient cannot pay the full amount, record a failed attempt with “Cash not ready”.</small>
+                    }
+                    @if (ops.OtpRequired)
+                    {
+                        <div class="otp-row">
+                            <label>Delivery code from the recipient
+                                <input class="mono otp-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" @bind="otp" @bind:event="oninput" placeholder="6 digits" />
+                            </label>
+                            <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="ResendCode"><Icon Name="refresh" Size="14" /> Resend code</button>
+                        </div>
+                    }
+                    <div class="signature-block">
+                        <div class="signature-head">
+                            <span>Signature @(ops.SignatureRequired ? "" : "(optional)")</span>
+                            <button type="button" class="btn btn-link btn-sm" @onclick="ClearSignature">Clear</button>
+                        </div>
+                        <canvas id="sigpad" class="signature-pad" aria-label="Signature pad: ask the recipient to sign with a finger or stylus"></canvas>
+                        @if (StagedSignature is not null)
+                        {
+                            <small class="hint">A signature uploaded earlier will be used if the pad is left empty.</small>
+                        }
+                    </div>
+                    <div class="photo-block">
+                        <span>Delivery photos @(ops.PhotoRequired ? "" : "(optional)") <small class="muted">up to @ops.MaxPhotos, JPEG or PNG, @(ops.MaxPhotoBytes / 1024 / 1024) MB each</small></span>
+                        <div class="photo-grid">
+                            @foreach (var f in StagedPhotos)
+                            {
+                                <figure class="photo-thumb" @key="f.Id">
+                                    <img src="/portal/pod-files/@Id/@f.Id" alt="Delivery photo uploaded @Time.Time(f.UploadedUtc)" loading="lazy" />
+                                    <button type="button" class="icon-btn" aria-label="Remove photo" disabled="@busy" @onclick="() => RemoveFile(f)"><Icon Name="x" Size="14" /></button>
+                                </figure>
+                            }
+                            @if (StagedPhotos.Count < ops.MaxPhotos)
+                            {
+                                <label class="photo-add @(uploading ? "is-busy" : "")">
+                                    <Icon Name="plus" Size="18" /><span>@(uploading ? "Uploading…" : "Add photo")</span>
+                                    <InputFile OnChange="UploadPhotos" accept="image/jpeg,image/png" capture="environment" multiple disabled="@(busy || uploading)" class="sr-only" />
+                                </label>
+                            }
+                        </div>
+                    </div>
+                    <label>Delivery notes <span class="opt">optional, staff only</span><textarea rows="2" @bind="deliveryNotes" maxlength="1000"></textarea></label>
+                    <Notice Message="@podProblem?.Message" />
+                    <div class="action-buttons">
+                        <button type="button" class="btn btn-primary" disabled="@(busy || uploading || string.IsNullOrWhiteSpace(recipientName))" @onclick="SubmitPod"><Icon Name="check" Size="16" /> @(busy ? "Saving…" : "Confirm delivery")</button>
+                        <button type="button" class="btn btn-ghost" disabled="@busy" @onclick="OpenDeliveryFailure">Could not deliver</button>
+                    </div>
+                </section>
+            }
+
+            @if (pod is not null)
+            {
+                <section class="panel">
+                    <header class="panel-head"><h2>Proof of delivery</h2>@if (pod.OtpVerified) { <span class="badge badge-success"><Icon Name="shield" Size="12" /> Code confirmed</span> }</header>
+                    <dl class="facts facts-1">
+                        <div><dt>Received by</dt><dd>@pod.RecipientName@(pod.Relationship is null ? "" : $" · {PortalText.Label(PortalText.Relationships, pod.Relationship)}")</dd></div>
+                        <div><dt>Recorded</dt><dd>@Time.DateTimeText(pod.ReceivedUtc)@(pod.RecordedBy is null ? "" : $" by {pod.RecordedBy}")</dd></div>
+                        @if (pod.CodCollected is { } cash) { <div><dt>Cash collected</dt><dd>@PortalText.Money(cash)</dd></div> }
+                        @if (!string.IsNullOrWhiteSpace(pod.DeliveryNotes)) { <div><dt>Notes</dt><dd>@pod.DeliveryNotes</dd></div> }
+                        @if (!string.IsNullOrWhiteSpace(pod.ProofStorageKey)) { <div><dt>Proof reference (legacy)</dt><dd class="mono">@pod.ProofStorageKey</dd></div> }
+                    </dl>
+                    @if (AttachedFiles.Count > 0)
+                    {
+                        <div class="photo-grid">
+                            @foreach (var f in AttachedFiles)
+                            {
+                                <figure class="photo-thumb @(f.Kind == PodFileKinds.Signature ? "is-signature" : "")" @key="f.Id">
+                                    <a href="/portal/pod-files/@Id/@f.Id" target="_blank" rel="noopener"><img src="/portal/pod-files/@Id/@f.Id" alt="@(f.Kind == PodFileKinds.Signature ? "Recipient signature" : "Delivery photo")" loading="lazy" /></a>
+                                    <figcaption>@(f.Kind == PodFileKinds.Signature ? "Signature" : "Photo")</figcaption>
+                                </figure>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+
+            <section class="panel">
+                <header class="panel-head"><h2>Custody</h2></header>
+                <dl class="facts facts-1">
+                    <div><dt>Booked at</dt><dd>@(s.BranchName ?? "Central / unassigned")</dd></div>
+                    <div><dt>Now held by</dt><dd>@(ops?.HandlingBranchName is { } h ? $"{ops.HandlingBranchCode} · {h}" : "—")</dd></div>
+                    @if (ops?.ReturnReason is not null)
+                    {
+                        <div><dt>Return</dt><dd>@ops.ReturnReason@if (ops.ReturnInitiatedUtc is { } ri) { <small class="cell-sub">Started @Time.DateTimeText(ri)</small> }@if (ops.ReturnedUtc is { } rd) { <small class="cell-sub">Handed back @Time.DateTimeText(rd) to @ops.ReturnReceivedBy</small> }</dd></div>
+                    }
+                </dl>
+                @if (ops is not null && ops.Manifests.Count > 0)
+                {
+                    <ul class="manifest-refs">
+                        @foreach (var m in ops.Manifests)
+                        {
+                            <li>@if (CanManage) { <a class="mono" href="/admin/manifests/@m.Id">@m.Number</a> } else { <span class="mono">@m.Number</span> } <span class="muted">@m.OriginBranchCode → @m.DestinationBranchCode</span> <span class="badge badge-@PortalText.ManifestTone(m.Status)">@m.Status</span> <small class="muted">@m.ItemStatus</small></li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <section class="panel">
+                <header class="panel-head"><h2>Assignment</h2></header>
+                <dl class="facts facts-1">
+                    <div><dt>Pickup staff</dt><dd>@(s.Assignment?.PickupStaffName ?? "Not assigned")@if (s.Assignment?.PickedUpUtc is { } p) { <small class="cell-sub">Picked up @Time.DateTimeText(p)</small> } else if (s.Assignment?.PickupScheduledUtc is { } ps) { <small class="cell-sub">Scheduled @Time.DateTimeText(ps)</small> }</dd></div>
+                    <div><dt>Delivery agent</dt><dd>@(s.Assignment?.DeliveryAgentName ?? "Not assigned")@if (s.Assignment?.OutForDeliveryUtc is { } o) { <small class="cell-sub">Out for delivery @Time.DateTimeText(o)</small> }</dd></div>
+                </dl>
+                @if (CanManage && AtMyBranch && !Terminal)
+                {
+                    <details class="disclosure" open="@(s.Assignment is null)">
+                        <summary>Change branch or staff</summary>
+                        <label>Booking branch
+                            <select @bind="selectedBranchId" disabled="@(busy || !BeforePickup)">
+                                @if (isAdmin) { <option value="">Central / unassigned</option> }
+                                @foreach (var b in branches.Where(x => x.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                            </select>
+                            <small class="hint">@(!BeforePickup ? "The booking branch is fixed after pickup. Shipments move between branches on manifests." : isAdmin ? "Changing the branch clears staff who belong to the old branch." : "You can claim an unassigned booking for your branch; transfers need an administrator.")</small>
+                        </label>
+                        @if (BeforePickup && selectedBranchId != (s.BranchId?.ToString() ?? ""))
+                        {
+                            <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="SaveBranch">Move to this branch</button>
+                        }
+                        @if (s.BranchId is null)
+                        {
+                            <p class="hint">Choose a branch before assigning staff.</p>
+                        }
+                        else
+                        {
+                            @if (BeforePickup)
+                            {
+                                <label>Pickup staff<select @bind="pickupStaffId" disabled="@busy"><option value="">Not assigned</option>@foreach (var u in pickupStaff) { <option value="@u.Id">@u.DisplayName</option> }</select></label>
+                                <label>Pickup time (@Time.ZoneLabel) <span class="opt">optional</span><input type="datetime-local" @bind="pickupSchedule" disabled="@busy" /></label>
+                            }
+                            <label>Delivery agent <span class="opt">@(ops?.HandlingBranchCode is { } hc ? $"from {hc}" : "")</span>
+                                <select @bind="deliveryAgentId" disabled="@(busy || s.Status == "OutForDelivery")"><option value="">Not assigned</option>@foreach (var u in deliveryAgents) { <option value="@u.Id">@u.DisplayName</option> }</select>
+                            </label>
+                            <button type="button" class="btn btn-primary btn-sm" disabled="@busy" @onclick="SaveAssignments">Save assignment</button>
+                        }
+                    </details>
+                }
+            </section>
+
+            @if (charges is not null)
+            {
+                <section class="panel">
+                    <header class="panel-head">
+                        <div><h2>Charges</h2><p>@(charges.Priced ? $"{charges.ZoneLabel} · {PortalText.Weight(charges.ChargeableWeightKg)} chargeable" : "Not priced")</p></div>
+                        @if (charges.InvoiceNumber is not null) { <a class="badge badge-info" href="/admin/invoices/@charges.InvoiceId"><Icon Name="receipt" Size="12" /> @charges.InvoiceNumber</a> }
+                    </header>
+                    @if (charges.Charges is { } c)
+                    {
+                        <dl class="quote-lines">
+                            <div><dt>Freight@(charges.PricingBasis is { } basis && basis != "Standard rate" ? $" · {basis}" : "")</dt><dd>@PortalText.Money(c.Freight)</dd></div>
+                            <div><dt>Fuel surcharge @PortalText.Rate(c.FuelSurchargePercent)</dt><dd>@PortalText.Money(c.FuelSurcharge)</dd></div>
+                            @if (c.CodFee > 0) { <div><dt>COD fee</dt><dd>@PortalText.Money(c.CodFee)</dd></div> }
+                            @if (c.AdditionalCharges > 0) { <div><dt>Additional@(charges.AdditionalChargesNote is null ? "" : $" · {charges.AdditionalChargesNote}")</dt><dd>@PortalText.Money(c.AdditionalCharges)</dd></div> }
+                            @if (c.Discount > 0) { <div><dt>Discount@(charges.DiscountReason is null ? "" : $" · {charges.DiscountReason}")</dt><dd>−@PortalText.Money(c.Discount)</dd></div> }
+                            @if (c.Cgst + c.Sgst > 0)
+                            {
+                                <div><dt>CGST</dt><dd>@PortalText.Money(c.Cgst)</dd></div>
+                                <div><dt>SGST</dt><dd>@PortalText.Money(c.Sgst)</dd></div>
+                            }
+                            else
+                            {
+                                <div><dt>@c.TaxName @PortalText.Rate(c.TaxRatePercent)</dt><dd>@PortalText.Money(c.Igst)</dd></div>
+                            }
+                            <div class="quote-total"><dt>Total</dt><dd>@PortalText.Money(c.Total)</dd></div>
+                        </dl>
+                        <small class="muted">@(charges.AdjustedUtc is { } adj ? $"Adjusted {Time.DateTimeText(adj)}" : charges.CalculatedUtc is { } calc ? $"Calculated {Time.DateTimeText(calc)}" : "")</small>
+                    }
+                    else
+                    {
+                        <p class="hint">@(charges.Message ?? "No active rate card covers this service and zone.")</p>
+                    }
+                    @if (charges.CanAdjust || charges.CanReprice)
+                    {
+                        <div class="action-buttons">
+                            @if (charges.CanReprice) { <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="RepriceAsync"><Icon Name="refresh" Size="14" /> Reprice</button> }
+                            @if (charges.CanAdjust) { <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="OpenAdjust"><Icon Name="edit" Size="14" /> Adjust</button> }
+                        </div>
+                    }
+                </section>
+            }
+
+            @if (messages is not null)
+            {
+                <section class="panel">
+                    <header class="panel-head"><div><h2>Customer messages</h2><p>Email and SMS updates queued for this shipment.</p></div>@if (isAdmin) { <a class="link" href="/admin/notifications?q=@s.TrackingNumber">Outbox</a> }</header>
+                    @if (messages.Count == 0)
+                    {
+                        <p class="muted">No messages yet.</p>
+                    }
+                    else
+                    {
+                        <ul class="message-list">
+                            @foreach (var msg in messages)
+                            {
+                                <li>
+                                    <Icon Name="@(msg.Channel == "Email" ? "mail" : "message")" Size="15" />
+                                    <div><strong>@msg.EventLabel</strong><small class="cell-sub">@msg.Audience · <span class="mono">@msg.Recipient</span> · @Time.DateTimeText(msg.CreatedUtc)</small></div>
+                                    <span class="badge badge-@PortalText.NotificationTone(msg.Status)" title="@msg.LastError">@msg.Status</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+
+    <ConfirmDialog @bind-Open="adjustOpen" Title="Adjust charges" ConfirmText="Save charges" Busy="busy" OnConfirm="SaveAdjustAsync">
+        <p class="muted">Tax is recalculated on the new taxable value. The freight from the rate card is unchanged.</p>
+        <div class="grid-2">
+            <label>Additional charges (₹)<input type="number" min="0" step="0.01" @bind="adjustAdditional" /></label>
+            <label>For <span class="opt">e.g. packing, ODA</span><input @bind="adjustNote" maxlength="200" /></label>
+            <label>Discount (₹)<input type="number" min="0" step="0.01" @bind="adjustDiscount" /></label>
+            <label>Reason<input @bind="adjustReason" maxlength="200" /></label>
+        </div>
+        <Notice Message="@adjustProblem?.Message" />
+    </ConfirmDialog>
+
+    <ConfirmDialog @bind-Open="cancelOpen" Title="@($"Cancel {s.TrackingNumber}?")" ConfirmText="Cancel shipment" CancelText="Keep shipment" Danger="true" Busy="busy" CanConfirm="@(cancelReason.Trim().Length >= 3)" OnConfirm="ConfirmCancel">
+        <p>The public timeline will show the shipment as cancelled. Tracking history is kept. This cannot be undone here.</p>
+        <label>Reason <span class="opt">internal, never shown to customers</span>
+            <textarea rows="3" maxlength="500" @bind="cancelReason" @bind:event="oninput" placeholder="e.g. Sender cancelled before pickup"></textarea>
+        </label>
+        <FieldMessage Problem="cancelProblem" Field="Reason" />
+        <Notice Message="@(cancelProblem?.Errors.Count == 0 ? cancelProblem.Message : null)" />
+    </ConfirmDialog>
+
+    <ConfirmDialog @bind-Open="dialog.Open" Title="@dialog.Title" ConfirmText="@dialog.ConfirmText" Danger="@dialog.Danger" Busy="busy" CanConfirm="@DialogValid" OnConfirm="ConfirmDialogAsync">
+        @if (dialog.Intro is not null) { <p>@dialog.Intro</p> }
+        @if (dialog.Reasons is not null)
+        {
+            <label>@dialog.ReasonLabel
+                <select @bind="dialogReason">
+                    <option value="">Choose…</option>
+                    @foreach (var (value, label) in dialog.Reasons) { <option value="@value">@label</option> }
+                </select>
+            </label>
+        }
+        @if (dialog.Kind == DialogKind.DeliveryFailed)
+        {
+            <label>Recipient asked for another day <span class="opt">optional</span><input type="date" @bind="dialogDate" /></label>
+        }
+        @if (dialog.TextLabel is not null)
+        {
+            <label>@dialog.TextLabel @if (!dialog.TextRequired) { <span class="opt">optional</span> }
+                @if (dialog.Kind == DialogKind.CompleteReturn) { <input @bind="dialogText" @bind:event="oninput" maxlength="160" /> }
+                else { <textarea rows="3" maxlength="500" @bind="dialogText" @bind:event="oninput"></textarea> }
+            </label>
+        }
+        <Notice Message="@dialogProblem?.Message" />
+    </ConfirmDialog>
+}

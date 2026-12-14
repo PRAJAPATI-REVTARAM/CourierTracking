@@ -1,0 +1,136 @@
+@page "/admin/settings/notifications"
+@attribute [Authorize(Roles = "Admin")]
+<PageTitle>Notification templates | CourierTracking</PageTitle>
+
+<PageHeader Title="Notification templates" Subtitle="Messages sent to senders and receivers when a shipment reaches a milestone. Delivery codes are sent separately and never stored."
+            Crumbs="@([("Settings", null), ("Notification templates", null)])">
+    <Actions>
+        <a class="btn btn-ghost" href="/admin/notifications"><Icon Name="bell" Size="16" /> Outbox</a>
+    </Actions>
+</PageHeader>
+
+<Notice Message="@problem?.Message" />
+
+@if (data is null)
+{
+    @if (problem is null) { <section class="panel"><Skeleton Rows="8" /></section> }
+}
+else
+{
+    <section class="panel">
+        <header class="panel-head"><div><h2>Providers</h2><p>Set in the API's configuration. Credentials are kept in configuration or a secret store and are never shown here.</p></div></header>
+        <div class="provider-list">
+            @foreach (var p in data.Providers)
+            {
+                <div class="provider">
+                    <Icon Name="@(p.Channel == "Email" ? "mail" : "message")" Size="18" />
+                    <div>
+                        <strong>@PortalText.Channel(p.Channel)</strong>
+                        <small>@(p.Configured ? p.Provider : "Not configured: messages on this channel are skipped")</small>
+                    </div>
+                    @if (p.DevelopmentOnly) { <span class="badge badge-warning">Development log only</span> }
+                    else if (p.Configured) { <span class="badge badge-success">Live</span> }
+                    else { <span class="badge badge-muted">Off</span> }
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="panel table-panel">
+        <header class="panel-head">
+            <div><h2>Templates</h2><p>@data.Templates.Count(t => t.IsActive) of @data.Templates.Count active. Inactive templates send nothing.</p></div>
+            <nav class="segmented" aria-label="Channel">
+                @foreach (var (code, label) in Channels)
+                {
+                    <button type="button" class="@(channel == code ? "on" : "")" aria-pressed="@(channel == code ? "true" : "false")" @onclick="() => channel = code">@label</button>
+                }
+            </nav>
+        </header>
+        <div class="table-scroll">
+            <table class="table">
+                <thead><tr><th scope="col">Event</th><th scope="col">Channel</th><th scope="col">To</th><th scope="col">Message</th><th scope="col">Status</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var t in Visible)
+                    {
+                        <tr @key="t.Id" class="@(t.IsActive ? "" : "row-disabled")">
+                            <td><strong>@t.EventLabel</strong></td>
+                            <td>@PortalText.Channel(t.Channel)</td>
+                            <td>@t.Audience</td>
+                            <td class="cell-clip">@(t.Subject ?? Clip(t.Body))</td>
+                            <td><span class="badge badge-@(t.IsActive ? "success" : "muted")">@(t.IsActive ? "Active" : "Off")</span></td>
+                            <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenTemplate(t)"><Icon Name="edit" Size="14" /> Edit</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel table-panel">
+        <header class="panel-head">
+            <div><h2>Opt-outs</h2><p>Addresses that must not receive shipment updates. Adding one cancels messages still waiting to go to it.</p></div>
+        </header>
+        <div class="desk-bar">
+            <div class="desk-filters">
+                <select aria-label="Channel" @bind="optChannel"><option value="Email">Email</option><option value="Sms">SMS</option></select>
+                <input aria-label="Address" @bind="optAddress" @bind:event="oninput" maxlength="256" placeholder="@(optChannel == "Email" ? "name@example.com" : "Mobile number")" />
+                <input aria-label="Reason" @bind="optReason" maxlength="200" placeholder="Reason (optional)" />
+                <button type="button" class="btn btn-primary btn-sm" disabled="@(busy || string.IsNullOrWhiteSpace(optAddress))" @onclick="AddOptOutAsync"><Icon Name="plus" Size="15" /> Add opt-out</button>
+            </div>
+        </div>
+        <Notice Message="@optProblem?.Message" />
+        <div class="table-scroll">
+            <table class="table table-compact">
+                <thead><tr><th scope="col">Channel</th><th scope="col">Address</th><th scope="col">Reason</th><th scope="col">Added</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var o in optOuts)
+                    {
+                        <tr @key="o.Id">
+                            <td>@PortalText.Channel(o.Channel)</td>
+                            <td class="mono">@o.Address</td>
+                            <td>@(o.Reason ?? "—")</td>
+                            <td class="nowrap">@Time.Date(o.CreatedUtc)</td>
+                            <td class="col-actions"><button type="button" class="btn btn-ghost btn-sm" @onclick="() => RemoveOptOutAsync(o)" disabled="@busy">Remove</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (optOuts.Count == 0) { <EmptyState Title="No opt-outs" IconName="bell" /> }
+        </div>
+    </section>
+}
+
+<ConfirmDialog @bind-Open="editOpen" Wide="true" Title="@(editing is null ? "Template" : $"{editing.EventLabel} · {PortalText.Channel(editing.Channel)} to {editing.Audience.ToLowerInvariant()}")" ConfirmText="Save template" Busy="busy" CanConfirm="@(!string.IsNullOrWhiteSpace(body))" OnConfirm="SaveTemplateAsync">
+    @if (editing is not null && data is not null)
+    {
+        <div class="template-editor">
+            <div>
+                @if (editing.Channel == "Email")
+                {
+                    <label>Subject<input @bind="subject" @bind:event="oninput" maxlength="@NotificationTemplateText.MaxSubjectLength" /></label>
+                }
+                <label>Message<textarea rows="@(editing.Channel == "Email" ? 9 : 5)" maxlength="@(editing.Channel == "Email" ? NotificationTemplateText.MaxEmailBodyLength : NotificationTemplateText.MaxSmsBodyLength)" @bind="body" @bind:event="oninput" class="mono"></textarea></label>
+                <label class="check-field"><input type="checkbox" @bind="active" /> Active</label>
+                <p class="hint">Placeholders: @foreach (var p in data.Placeholders) { <button type="button" class="ph-chip" title="Add to the message" @onclick="() => Insert(p)">{{@p}}</button> }</p>
+            </div>
+            <div class="template-preview">
+                <div class="preview-head"><strong>Preview</strong> <button type="button" class="btn btn-ghost btn-sm" @onclick="PreviewAsync" disabled="@previewing"><Icon Name="refresh" Size="14" /> Update</button></div>
+                @if (preview is null)
+                {
+                    <p class="muted">Select Update to see the message with sample shipment details.</p>
+                }
+                else
+                {
+                    @if (preview.Subject is not null) { <p><strong>@preview.Subject</strong></p> }
+                    <p class="preview-body">@preview.Body</p>
+                    <small class="muted">@preview.Length characters@(editing.Channel == "Sms" ? $" · about {Math.Max(1, (int)Math.Ceiling(preview.Length / 153.0))} SMS part(s)" : "")</small>
+                    @if (preview.UnknownPlaceholders.Count > 0)
+                    {
+                        <p class="text-danger">Unknown placeholder(s): @string.Join(", ", preview.UnknownPlaceholders). They are left out of the message when it is sent.</p>
+                    }
+                }
+            </div>
+        </div>
+        <Notice Message="@editProblem?.Message" />
+    }
+</ConfirmDialog>

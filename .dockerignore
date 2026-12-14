@@ -1,0 +1,21 @@
+# Build output, local state and secrets never go into an image.
+**/bin/
+**/obj/
+**/App_Data/
+**/*.user
+**/appsettings.Development.json
+**/appsettings.*.local.json
+**/secrets*.json
+**/.env
+**/*.pfx
+**/*.key
+.git/
+.vs/
+.vscode/
+.idea/
+tests/
+docs/
+deploy/.env
+*.zip
+*.md
+!README.md

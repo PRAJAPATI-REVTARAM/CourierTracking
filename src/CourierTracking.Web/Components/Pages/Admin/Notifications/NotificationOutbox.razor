@@ -1,0 +1,113 @@
+@page "/admin/notifications"
+@attribute [Authorize(Roles = "Admin")]
+@implements IDisposable
+<PageTitle>Notification outbox | CourierTracking</PageTitle>
+
+<PageHeader Title="Notification outbox" Subtitle="Every email and SMS queued for a shipment, with delivery attempts. Failed messages are retried automatically up to five times."
+            Crumbs="@([("Settings", null), ("Notification outbox", null)])">
+    <Actions>
+        <button type="button" class="btn btn-ghost" @onclick="LoadAsync" disabled="@loading"><Icon Name="refresh" Size="16" /> Refresh</button>
+        <button type="button" class="btn btn-primary" @onclick="RetryFailedAsync" disabled="@(busy || (data?.Counts.Failed ?? 0) == 0)"><Icon Name="undo" Size="16" /> Retry all failed</button>
+    </Actions>
+</PageHeader>
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Status">
+        @foreach (var (code, label) in Statuses)
+        {
+            <button type="button" class="@(status == code ? "on" : "")" aria-pressed="@(status == code ? "true" : "false")" @onclick="() => SetStatus(code)">@label@if (Count(code) is int n) { <span class="seg-count">@n</span> }</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <select aria-label="Channel" @bind="channel" @bind:after="FiltersChanged">
+            <option value="">All channels</option><option value="Email">Email</option><option value="Sms">SMS</option>
+        </select>
+        <span class="input-icon"><Icon Name="search" Size="16" />
+            <input type="search" aria-label="Search messages" placeholder="Tracking number or recipient" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+        </span>
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-scroll">
+        <table class="table" aria-busy="@(loading ? "true" : "false")">
+            <thead><tr><th scope="col">Shipment</th><th scope="col">Event</th><th scope="col">Recipient</th><th scope="col">Status</th><th scope="col">Attempts</th><th scope="col">Queued</th><th scope="col" class="col-actions"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="7"><Skeleton Rows="5" /></td></tr>
+                }
+                @foreach (var m in items)
+                {
+                    <tr @key="m.Id">
+                        <td><a class="mono" href="/admin/shipment/@m.ShipmentId">@m.TrackingNumber</a></td>
+                        <td>@m.EventLabel<small class="cell-sub">@PortalText.Channel(m.Channel) to @m.Audience.ToLowerInvariant()</small></td>
+                        <td class="mono">@m.Recipient</td>
+                        <td>
+                            <span class="badge badge-@PortalText.NotificationTone(m.Status)"><span class="badge-dot" aria-hidden="true"></span>@m.Status</span>
+                            @if (m.LastError is not null) { <small class="cell-sub text-danger" title="@m.LastError">@Clip(m.LastError)</small> }
+                        </td>
+                        <td>@m.Attempts@if (m.Status == "Pending" && m.Attempts > 0) { <small class="cell-sub">Next @Time.Time(m.NextAttemptUtc)</small> }</td>
+                        <td class="nowrap">@Time.DateTimeText(m.CreatedUtc)@if (m.CompletedUtc is { } c) { <small class="cell-sub">Done @Time.Time(c)</small> }</td>
+                        <td class="col-actions nowrap">
+                            <button type="button" class="btn btn-ghost btn-sm" @onclick="() => OpenAsync(m)">View</button>
+                            @if (m.CanRetry) { <button type="button" class="btn btn-ghost btn-sm" disabled="@busy" @onclick="() => RetryAsync(m)">Retry</button> }
+                            @if (m.CanCancel) { <button type="button" class="btn btn-link btn-sm" disabled="@busy" @onclick="() => CancelAsync(m)">Cancel</button> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No messages" Text="Messages are queued automatically when a shipment is booked, picked up, dispatched, delivered and so on." IconName="bell" />
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" PageChanged="GoToPage" />
+</section>
+
+<ConfirmDialog @bind-Open="viewOpen" Wide="true" Title="@(viewing is null ? "Message" : $"{viewing.EventLabel} · {viewing.TrackingNumber}")" ConfirmText="Done" CancelText="Close" OnConfirm="() => viewOpen = false">
+    @if (viewing is not null)
+    {
+        <dl class="facts">
+            <div><dt>Recipient</dt><dd class="mono">@viewing.Recipient</dd></div>
+            <div><dt>Channel</dt><dd>@PortalText.Channel(viewing.Channel) to @viewing.Audience.ToLowerInvariant()</dd></div>
+            <div><dt>Status</dt><dd>@viewing.Status</dd></div>
+        </dl>
+        @if (viewing.Body is not null)
+        {
+            <div class="message-preview">
+                @if (viewing.Subject is not null) { <strong>@viewing.Subject</strong> }
+                <p class="preview-body">@viewing.Body</p>
+            </div>
+        }
+        else
+        {
+            <p class="muted">The text is rendered from the template when the message is sent.</p>
+        }
+        <h3 class="form-subtitle">Attempts</h3>
+        @if (attempts.Count == 0)
+        {
+            <p class="muted">Not attempted yet.</p>
+        }
+        else
+        {
+            <table class="table table-compact">
+                <thead><tr><th scope="col">#</th><th scope="col">When</th><th scope="col">Result</th><th scope="col" class="num">Time</th></tr></thead>
+                <tbody>
+                    @foreach (var a in attempts)
+                    {
+                        <tr>
+                            <td>@a.Number</td>
+                            <td class="nowrap">@Time.DateTimeText(a.AttemptedUtc)</td>
+                            <td>@if (a.Succeeded) { <span class="badge badge-success">Accepted</span> <small class="cell-sub mono">@a.ProviderMessageId</small> } else { <span class="text-danger">@a.Error</span> }</td>
+                            <td class="num">@a.DurationMs ms</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+</ConfirmDialog>

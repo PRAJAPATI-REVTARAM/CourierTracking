@@ -1,0 +1,6 @@
+@* Inline stroke icons (24×24, Lucide-style geometry). Decorative by default; pass Label for meaningful icons. *@
+<svg class="icon @Class" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-width="@StrokeWidth" stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="@(Label is null ? "true" : null)" role="@(Label is null ? null : "img")" aria-label="@Label" focusable="false">
+    @((MarkupString)Paths(Name))
+</svg>

@@ -1,0 +1,109 @@
+@page "/admin/cod"
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+@implements IDisposable
+<PageTitle>Cash on delivery | CourierTracking</PageTitle>
+
+<PageHeader Title="Cash on delivery" Subtitle="Cash collected by delivery agents: confirm hand-in at the branch, then record the payout to the sender."
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Cash on delivery", null)])" />
+
+@if (data is not null)
+{
+    var s = data.Summary;
+    <div class="kpi-grid">
+        <KpiCard Label="With agents" Value="@PortalText.Money(s.WithAgents)" IconName="truck" Tone="@(s.WithAgentsCount > 0 ? "warning" : "neutral")" Hint="@($"{s.WithAgentsCount} collection(s) not yet handed in")" />
+        <KpiCard Label="At branch" Value="@PortalText.Money(s.AtBranch)" IconName="building" Tone="info" Hint="@($"{s.AtBranchCount} collection(s) awaiting payout")" />
+        <KpiCard Label="Remitted to senders" Value="@PortalText.Money(s.Remitted)" IconName="check" Tone="success" Hint="@($"{s.RemittedCount} collection(s)")" />
+    </div>
+}
+
+<div class="desk-bar">
+    <nav class="segmented" aria-label="Status">
+        @foreach (var (code, label) in Statuses)
+        {
+            <button type="button" class="@(status == code ? "on" : "")" aria-pressed="@(status == code ? "true" : "false")" @onclick="() => SetStatus(code)">@label</button>
+        }
+    </nav>
+    <div class="desk-filters">
+        <span class="input-icon"><Icon Name="search" Size="16" />
+            <input type="search" aria-label="Search collections" placeholder="Tracking number, sender or remittance reference" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+        </span>
+        @if (isAdmin && branches.Count > 0)
+        {
+            <select aria-label="Branch" @bind="branchId" @bind:after="FiltersChanged">
+                <option value="">All branches</option>
+                @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+            </select>
+        }
+    </div>
+</div>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    @if (selected.Count > 0)
+    {
+        <div class="table-toolbar">
+            <div class="bulk-bar" role="status">
+                <strong>@selected.Count selected · @PortalText.Money(SelectedTotal)</strong>
+                @if (SelectedAre("Collected"))
+                {
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="() => depositOpen = true"><Icon Name="check-plain" Size="15" /> Confirm cash received at branch</button>
+                }
+                @if (isAdmin && SelectedAre("Deposited"))
+                {
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="OpenRemit"><Icon Name="wallet" Size="15" /> Record payout to sender</button>
+                }
+                @if (!SelectedAre("Collected") && !SelectedAre("Deposited"))
+                {
+                    <span class="muted">Select collections with the same status to act on them.</span>
+                }
+                <button type="button" class="btn btn-link btn-sm" @onclick="() => selected.Clear()">Clear</button>
+            </div>
+        </div>
+    }
+    <div class="table-scroll">
+        <table class="table" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr>
+                    <th scope="col" class="col-check"><input type="checkbox" aria-label="Select all on this page" checked="@(items.Count > 0 && items.Where(Selectable).All(i => selected.ContainsKey(i.Id)) && items.Any(Selectable))" disabled="@(!items.Any(Selectable))" @onchange="e => SelectPage(e.Value is true)" /></th>
+                    <th scope="col">Shipment</th><th scope="col">Status</th><th scope="col">Collected</th><th scope="col">Handed in</th><th scope="col">Payout</th><th scope="col" class="num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="7"><Skeleton Rows="5" /></td></tr>
+                }
+                @foreach (var c in items)
+                {
+                    <tr @key="c.Id">
+                        <td class="col-check"><input type="checkbox" aria-label="@($"Select {c.TrackingNumber}")" checked="@selected.ContainsKey(c.Id)" disabled="@(!Selectable(c))" @onchange="e => Select(c, e.Value is true)" /></td>
+                        <td><a class="mono" href="/admin/shipment/@c.ShipmentId">@c.TrackingNumber</a><small class="cell-sub">Sender @c.SenderName · @c.BranchCode</small></td>
+                        <td><span class="badge badge-@PortalText.CodTone(c.Status)"><span class="badge-dot" aria-hidden="true"></span>@PortalText.CodStatus(c.Status)</span></td>
+                        <td class="nowrap">@Time.DateTimeText(c.CollectedUtc)<small class="cell-sub">@(c.CollectedBy ?? "—")</small></td>
+                        <td class="nowrap">@(c.DepositedUtc is { } d ? Time.Date(d) : "—")<small class="cell-sub">@c.DepositedBy</small></td>
+                        <td class="nowrap">@(c.RemittedUtc is { } r ? Time.Date(r) : "—")<small class="cell-sub mono">@c.RemittanceReference</small></td>
+                        <td class="num nowrap strong">@PortalText.Money(c.Amount)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No collections" Text="Cash collections appear here when a cash-on-delivery shipment is delivered." IconName="wallet" />
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" PageChanged="GoToPage" />
+</section>
+
+<ConfirmDialog @bind-Open="depositOpen" Title="Confirm cash received" ConfirmText="@($"Confirm {PortalText.Money(SelectedTotal)}")" Busy="busy" OnConfirm="DepositAsync">
+    <p>Confirm that the delivery agents handed <strong>@PortalText.Money(SelectedTotal)</strong> in cash for @selected.Count collection(s) to the branch.</p>
+    <p class="muted">This cannot be undone from the workspace.</p>
+    <Notice Message="@actionProblem?.Message" />
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="remitOpen" Title="Record payout to sender" ConfirmText="Record payout" Busy="busy" CanConfirm="@(!string.IsNullOrWhiteSpace(remitReference))" OnConfirm="RemitAsync">
+    <p>Record that <strong>@PortalText.Money(SelectedTotal)</strong> for @selected.Count collection(s) was paid out to the senders.</p>
+    <label>Payment reference <span class="opt">bank UTR or batch number</span><input @bind="remitReference" @bind:event="oninput" maxlength="100" class="mono" /></label>
+    <Notice Message="@actionProblem?.Message" />
+</ConfirmDialog>

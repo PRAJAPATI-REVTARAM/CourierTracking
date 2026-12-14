@@ -1,0 +1,55 @@
+@* Customer account field for the booking form (ARIA combobox). Type a name, account code, mobile or GSTIN; arrow keys move
+   through the matches, Enter picks one, Escape closes the list. Only open accounts the user can see are offered. *@
+<div class="city-picker customer-picker" @ref="container">
+    <label class="city-label" for="@inputId">@Label <span class="opt">optional</span></label>
+    @if (Selected is { } s)
+    {
+        <div class="picked-account">
+            <span class="picked-icon" aria-hidden="true"><Icon Name="users" Size="16" /></span>
+            <span class="picked-main"><strong>@s.Name</strong><small class="mono">@s.Code</small></span>
+            <span class="picked-meta">
+                @if (s.Status != "Active") { <span class="badge badge-warning"><span class="badge-dot"></span>On hold</span> }
+                else if (s.OnCredit) { <span>Credit available <strong class="@(s.AvailableCredit <= 0 ? "text-danger" : "")">@PortalText.Money(s.AvailableCredit ?? 0)</strong></span> }
+                else { <span>Pays as they book</span> }
+            </span>
+            @if (!Disabled) { <button type="button" class="btn btn-ghost btn-sm" @onclick="ClearAsync">Remove<span class="sr-only"> customer @s.Name</span></button> }
+        </div>
+        @if (s.Status != "Active") { <small class="field-error">@s.Name is on hold@(s.StatusReason is null ? "" : $": {s.StatusReason}"). Bookings for this account are refused until the hold is released.</small> }
+    }
+    else
+    {
+        <div class="combo @(open ? "is-open" : "")">
+            <Icon Name="search" Size="16" />
+            <input id="@inputId" @ref="input" type="text" role="combobox" autocomplete="off" spellcheck="false" maxlength="100"
+                   aria-autocomplete="list" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
+                   aria-activedescendant="@(open && active >= 0 && active < matches.Count ? OptionId(active) : null)" aria-describedby="@hintId"
+                   placeholder="Walk-in customer, or search accounts" value="@text" disabled="@Disabled"
+                   @oninput="OnInput" @onfocus="OnFocus" />
+        </div>
+        <span id="@hintId" class="hint">Link the booking to a customer account to apply its rates and credit terms and invoice it to the account.</span>
+        @if (open)
+        {
+            <ul class="combo-list" id="@listId" role="listbox" aria-label="@Label">
+                @if (searching && matches.Count == 0)
+                {
+                    <li class="combo-empty" role="presentation">Searching…</li>
+                }
+                else if (matches.Count == 0)
+                {
+                    <li class="combo-empty" role="presentation">@(text.Trim().Length == 0 ? "No customer accounts yet." : $"No open account matches “{text.Trim()}”.")</li>
+                }
+                @for (var i = 0; i < matches.Count; i++)
+                {
+                    var index = i;
+                    var c = matches[i];
+                    <li id="@OptionId(i)" role="option" aria-selected="false" class="@(i == active ? "is-active" : "")"
+                        @onmousedown="() => PickAsync(c)" @onmousedown:preventDefault @onmousemove="() => active = index">
+                        <strong>@c.Name</strong><span><span class="mono">@c.Code</span> · @CustomerText.Mobile(c.Mobile)@(c.Status != "Active" ? " · on hold" : "")@(c.DefaultCity is null ? "" : $" · {c.DefaultCity}")</span>
+                    </li>
+                }
+            </ul>
+        }
+    }
+    @if (problem is not null) { <small class="field-error">@problem</small> }
+    <span class="sr-only" role="status" aria-live="polite">@status</span>
+</div>

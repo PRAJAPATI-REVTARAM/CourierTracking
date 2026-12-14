@@ -1,0 +1,69 @@
+@page "/admin/deliveries/run-sheet/{AgentId}"
+@layout CourierTracking.Web.Components.Layout.PrintLayout
+@attribute [Authorize(Roles = "Admin,BranchManager,DeliveryAgent")]
+<PageTitle>@(sheet is null ? "Run sheet" : $"Run sheet {sheet.AgentName} {PortalText.Date(sheet.Date)}")</PageTitle>
+
+<div class="print-toolbar no-print">
+    <a class="btn btn-ghost btn-sm" href="/admin/deliveries"><Icon Name="chevron-left" Size="15" /> Back to deliveries</a>
+    <label class="inline-select">Date<input type="date" @bind="date" @bind:after="LoadAsync" /></label>
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Print" disabled="@(sheet is null)"><Icon Name="printer" Size="15" /> Print or save as PDF</button>
+</div>
+
+@if (problem is not null)
+{
+    <div class="print-message"><Notice Message="@problem.Message" /></div>
+}
+else if (sheet is null)
+{
+    <div class="print-message"><Skeleton Rows="6" /></div>
+}
+else
+{
+    <style>@@page { size: A4 landscape; margin: 12mm; }</style>
+    <article class="sheet">
+        <header class="sheet-head">
+            <div>
+                <strong>@Site.Value.CompanyName</strong>
+                <h1>Delivery run sheet</h1>
+            </div>
+            <dl>
+                <div><dt>Agent</dt><dd>@sheet.AgentName</dd></div>
+                <div><dt>Branch</dt><dd>@(sheet.BranchCode is null ? "—" : $"{sheet.BranchCode} · {sheet.BranchName}")</dd></div>
+                <div><dt>Date</dt><dd>@PortalText.Date(sheet.Date)</dd></div>
+                <div><dt>Printed</dt><dd>@Time.DateTimeText(sheet.GeneratedUtc)</dd></div>
+            </dl>
+        </header>
+        <table class="sheet-table">
+            <thead>
+                <tr><th>#</th><th>Tracking</th><th>Receiver &amp; address</th><th>Mobile</th><th>Pcs / kg</th><th>Collect</th><th>Attempt</th><th>Status</th><th class="sign-col">Received by / signature</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in sheet.Stops)
+                {
+                    <tr>
+                        <td>@s.Sequence</td>
+                        <td class="mono">@s.TrackingNumber @if (s.IsFragile) { <span class="sheet-flag">FRAGILE</span> }</td>
+                        <td><strong>@s.ReceiverName</strong>@(s.ReceiverCompany is null ? "" : $" · {s.ReceiverCompany}")<br />@s.Address, @s.City @s.PostalCode
+                            @if (s.Instructions is not null) { <br /><em>@s.Instructions</em> }</td>
+                        <td class="nowrap">@s.Mobile</td>
+                        <td class="nowrap">@s.Pieces / @PortalText.RecordedWeight(s.ChargeableWeightKg)</td>
+                        <td class="nowrap">@(s.CodAmount > 0 ? PortalText.Money(s.CodAmount) : "—")@(s.OtpRequired ? " · code" : "")</td>
+                        <td>@s.AttemptNumber</td>
+                        <td>@(s.Outcome == "Pending" ? "" : s.Outcome)</td>
+                        <td class="sign-col"></td>
+                    </tr>
+                }
+                @if (sheet.Stops.Count == 0)
+                {
+                    <tr><td colspan="9" class="muted">No shipments were sent out with this agent on this date.</td></tr>
+                }
+            </tbody>
+        </table>
+        <footer class="sheet-foot">
+            <span>@sheet.Stops.Count stops · @sheet.Delivered delivered · @sheet.Failed failed · @sheet.Pending open</span>
+            <span>Cash to collect: <strong>@PortalText.Money(sheet.CodToCollect)</strong></span>
+            <span>Times in @sheet.TimeZone</span>
+            <span class="sheet-sign">Agent signature ____________________ &nbsp; Supervisor ____________________</span>
+        </footer>
+    </article>
+}

@@ -1,0 +1,52 @@
+@* Daily bookings vs deliveries as paired columns. Each day is one focusable hit target with a
+   CSS tooltip (no server round trip), and a table view gives the same numbers without hovering. *@
+<div class="trend">
+    <div class="chart-legend" aria-hidden="true">
+        <span><i class="key key-booked"></i>Booked</span>
+        <span><i class="key key-delivered"></i>Delivered</span>
+    </div>
+    <div class="trend-plot" role="group" aria-label="@AriaLabel">
+        <div class="trend-axis" aria-hidden="true">
+            @foreach (var tick in Ticks)
+            {
+                <span style="bottom:@Pct(tick)%">@tick</span>
+            }
+        </div>
+        <div class="trend-grid" aria-hidden="true">
+            @foreach (var tick in Ticks)
+            {
+                <i style="bottom:@Pct(tick)%"></i>
+            }
+        </div>
+        <div class="trend-bars">
+            @for (var i = 0; i < Days.Count; i++)
+            {
+                var d = Days[i];
+                <div class="trend-slot" tabindex="0" role="img" aria-label="@($"{Label(d.Date, true)}: {d.Booked} booked, {d.Delivered} delivered")">
+                    <div class="trend-pair">
+                        <i class="bar bar-booked" style="height:@Pct(d.Booked)%"></i>
+                        <i class="bar bar-delivered" style="height:@Pct(d.Delivered)%"></i>
+                    </div>
+                    <span class="trend-x @(ShowLabel(i) ? "" : "is-hidden")" aria-hidden="true">@Label(d.Date, false)</span>
+                    <div class="chart-tip" aria-hidden="true">
+                        <span class="tip-title">@Label(d.Date, true)</span>
+                        <span><i class="tip-key key-booked"></i><strong>@d.Booked</strong> booked</span>
+                        <span><i class="tip-key key-delivered"></i><strong>@d.Delivered</strong> delivered</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <details class="chart-table">
+        <summary>Show as table</summary>
+        <table>
+            <thead><tr><th scope="col">Date</th><th scope="col" class="num">Booked</th><th scope="col" class="num">Delivered</th></tr></thead>
+            <tbody>
+                @foreach (var d in Days)
+                {
+                    <tr><td>@Label(d.Date, true)</td><td class="num">@d.Booked</td><td class="num">@d.Delivered</td></tr>
+                }
+            </tbody>
+        </table>
+    </details>
+</div>

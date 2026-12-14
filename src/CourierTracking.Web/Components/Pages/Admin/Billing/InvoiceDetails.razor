@@ -1,0 +1,173 @@
+@page "/admin/invoices/{Id:guid}"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+<PageTitle>@(inv is null ? "Invoice" : $"Invoice {inv.Number}") | CourierTracking</PageTitle>
+
+<PageHeader Title="@(inv is null ? "Invoice" : $"Invoice {inv.Number}")" Crumbs="@([("Workspace", "/admin/shipments"), ("Invoices", "/admin/invoices"), (inv?.Number ?? "Invoice", null)])">
+    <SubContent>
+        @if (inv is not null)
+        {
+            <p class="page-sub">
+                <span class="badge badge-@PortalText.InvoiceTone(inv.Status, inv.Overdue)"><span class="badge-dot" aria-hidden="true"></span>@(inv.Overdue ? "Overdue" : PortalText.InvoiceStatus(inv.Status))</span>
+                Issued @PortalText.Date(inv.IssueDate) · due @PortalText.Date(inv.DueDate) · @inv.BranchCode @inv.BranchName
+            </p>
+        }
+    </SubContent>
+    <Actions>
+        @if (inv is not null)
+        {
+            <a class="btn btn-ghost" href="/admin/invoices/@Id/print" target="_blank" rel="noopener"><Icon Name="printer" Size="16" /> Print</a>
+            @if (inv.CanVoid) { <button type="button" class="btn btn-danger-ghost" @onclick="OpenVoid"><Icon Name="cancel" Size="16" /> Void</button> }
+            @if (Kinds.Count > 0) { <button type="button" class="btn btn-primary" @onclick="OpenPayment"><Icon Name="wallet" Size="16" /> Record payment</button> }
+        }
+    </Actions>
+</PageHeader>
+
+<Notice Message="@problem?.Message" />
+
+@if (inv is null)
+{
+    @if (problem is null) { <section class="panel"><Skeleton Rows="8" /></section> }
+}
+else
+{
+    @if (inv.Status == "Void")
+    {
+        <div class="notice notice-info" role="status"><Icon Name="alert" Size="16" /> Voided @(inv.VoidedUtc is { } v ? Time.DateTimeText(v) : "") — @inv.VoidReason. The shipments can be invoiced again.</div>
+    }
+    <div class="kpi-grid">
+        <KpiCard Label="Invoice total" Value="@PortalText.Money(inv.Total)" IconName="receipt" Hint="@($"{inv.TaxName} {PortalText.Money(inv.Cgst + inv.Sgst + inv.Igst)} included")" />
+        <KpiCard Label="Paid" Value="@PortalText.Money(inv.AmountPaid - inv.AmountRefunded)" IconName="check" Tone="success" Hint="@(inv.AmountRefunded > 0 ? $"After {PortalText.Money(inv.AmountRefunded)} refunded" : null)" />
+        <KpiCard Label="Adjusted" Value="@PortalText.Money(inv.AmountAdjusted)" IconName="edit" Tone="neutral" Hint="Written off or credited" />
+        <KpiCard Label="Balance due" Value="@(inv.Status == "Void" ? "—" : PortalText.Money(inv.Balance))" IconName="wallet" Tone="@(inv.Overdue ? "danger" : inv.Balance > 0 ? "warning" : "success")" />
+    </div>
+
+    <div class="grid-2-1 align-start">
+        <div class="stack">
+            <section class="panel table-panel">
+                <header class="panel-head"><div><h2>Shipments</h2><p>@inv.Items.Count line@(inv.Items.Count == 1 ? "" : "s") · @(inv.IntraState ? "intra-state supply (CGST + SGST)" : "inter-state supply (IGST)")</p></div></header>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Invoice shipments">
+                    <table class="table table-compact">
+                        <thead><tr><th scope="col">Shipment</th><th scope="col" class="num">Freight</th><th scope="col" class="num">Surcharges</th><th scope="col" class="num">Discount</th><th scope="col" class="num">Taxable</th><th scope="col" class="num">@inv.TaxName</th><th scope="col" class="num">Total</th></tr></thead>
+                        <tbody>
+                            @foreach (var l in inv.Items)
+                            {
+                                var extra = l.FuelSurcharge + l.CodFee + l.AdditionalCharges;
+                                <tr>
+                                    <td class="line-desc"><a class="mono" href="/admin/shipment/@l.ShipmentId">@l.TrackingNumber</a><small class="cell-sub">@l.Description</small></td>
+                                    <td class="num">@PortalText.Money(l.Freight)</td>
+                                    <td class="num" title="@($"Fuel {PortalText.Money(l.FuelSurcharge)} · COD fee {PortalText.Money(l.CodFee)} · other {PortalText.Money(l.AdditionalCharges)}")">@PortalText.Money(extra)<small class="cell-sub">@SurchargeNote(l)</small></td>
+                                    <td class="num">@(l.Discount > 0 ? "−" + PortalText.Money(l.Discount) : "—")</td>
+                                    <td class="num">@PortalText.Money(l.TaxableAmount)</td>
+                                    <td class="num">@PortalText.Money(l.Cgst + l.Sgst + l.Igst)<small class="cell-sub">@PortalText.Rate(l.TaxRatePercent)</small></td>
+                                    <td class="num strong">@PortalText.Money(l.Total)</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr><th scope="row" colspan="4">Taxable value</th><td class="num">@PortalText.Money(inv.TaxableAmount)</td><td></td><td></td></tr>
+                            @if (inv.IntraState)
+                            {
+                                <tr><th scope="row" colspan="5">CGST</th><td class="num">@PortalText.Money(inv.Cgst)</td><td></td></tr>
+                                <tr><th scope="row" colspan="5">SGST</th><td class="num">@PortalText.Money(inv.Sgst)</td><td></td></tr>
+                            }
+                            else
+                            {
+                                <tr><th scope="row" colspan="5">@(inv.TaxName == "GST" ? "IGST" : inv.TaxName)</th><td class="num">@PortalText.Money(inv.Igst)</td><td></td></tr>
+                            }
+                            <tr class="total-row"><th scope="row" colspan="6">Invoice total</th><td class="num strong">@PortalText.Money(inv.Total)</td></tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel table-panel">
+                <header class="panel-head"><div><h2>Payments and adjustments</h2><p>Entries cannot be edited or deleted; record a refund or adjustment to correct one.</p></div></header>
+                @if (inv.Payments.Count == 0)
+                {
+                    <EmptyState Title="No payments yet" IconName="wallet" />
+                }
+                else
+                {
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="Payments">
+                        <table class="table table-compact">
+                            <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Method / reference</th><th scope="col">Recorded by</th><th scope="col" class="num">Amount</th></tr></thead>
+                            <tbody>
+                                @foreach (var p in inv.Payments)
+                                {
+                                    <tr>
+                                        <td class="nowrap">@PortalText.Date(p.ReceivedOn)</td>
+                                        <td><span class="badge badge-@(p.Kind == "Payment" ? "success" : p.Kind == "Refund" ? "warning" : "muted")">@p.Kind</span>@if (p.Notes is not null) { <small class="cell-sub">@p.Notes</small> }</td>
+                                        <td>@PortalText.PaymentMethod(p.Method)<small class="cell-sub mono">@p.Reference</small></td>
+                                        <td>@p.RecordedBy<small class="cell-sub">@Time.DateTimeText(p.RecordedUtc)</small></td>
+                                        <td class="num nowrap @(p.Kind == "Refund" ? "text-danger" : "")">@(p.Kind == "Refund" ? "−" : "")@PortalText.Money(p.Amount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        </div>
+
+        <div class="stack">
+            <section class="panel">
+                <header class="panel-head"><div><h2>Bill to</h2><p>@(inv.BillToParty == "Receiver" ? "Receiver (to pay)" : "Sender")</p></div>
+                    @if (inv.Customer is { } account) { <a class="link" href="/admin/customers/@account.Id">Account @account.Code</a> }
+                </header>
+                <dl class="facts facts-1">
+                    <div><dt>Name</dt><dd>@inv.BillTo.Name@(inv.BillTo.Company is null ? "" : $", {inv.BillTo.Company}")</dd></div>
+                    <div><dt>Address</dt><dd>@(inv.BillTo.Address ?? "—")</dd></div>
+                    <div><dt>State</dt><dd>@(inv.BillTo.StateName ?? "—")</dd></div>
+                    <div><dt>GSTIN</dt><dd class="mono">@(inv.BillTo.TaxId ?? "Unregistered")</dd></div>
+                    <div><dt>Contact</dt><dd>@inv.BillTo.Mobile@(inv.BillTo.Email is null ? "" : $" · {inv.BillTo.Email}")</dd></div>
+                </dl>
+            </section>
+            <section class="panel">
+                <header class="panel-head"><div><h2>Seller</h2><p>As printed on the invoice</p></div></header>
+                <dl class="facts facts-1">
+                    <div><dt>Name</dt><dd>@inv.Seller.Name</dd></div>
+                    <div><dt>GSTIN</dt><dd class="mono">@(inv.Seller.TaxId ?? "—")</dd></div>
+                    <div><dt>State</dt><dd>@(inv.Seller.StateName ?? "—")</dd></div>
+                </dl>
+                @if (inv.Notes is not null) { <p class="hint">Notes: @inv.Notes</p> }
+            </section>
+        </div>
+    </div>
+}
+
+<ConfirmDialog @bind-Open="paymentOpen" Title="Record a payment" ConfirmText="@($"Record {kind.ToLowerInvariant()}")" Busy="busy" CanConfirm="@(amount > 0 && (kind == "Payment" || !string.IsNullOrWhiteSpace(paymentNotes)))" OnConfirm="RecordAsync">
+    @if (inv is not null)
+    {
+        @if (Kinds.Count > 1)
+        {
+            <div class="segmented" role="radiogroup" aria-label="Type">
+                @foreach (var k in Kinds)
+                {
+                    <button type="button" role="radio" aria-checked="@(kind == k ? "true" : "false")" class="@(kind == k ? "on" : "")" @onclick="() => SetKind(k)">@k</button>
+                }
+            </div>
+        }
+        <p class="muted">@KindHint</p>
+        <div class="grid-2">
+            <label>Amount (₹)<input type="number" min="0.01" step="0.01" @bind="amount" inputmode="decimal" /></label>
+            @if (kind != "Adjustment")
+            {
+                <label>Method
+                    <select @bind="method">
+                        @foreach (var m in Enum.GetNames<PaymentMethod>()) { <option value="@m">@PortalText.PaymentMethod(m)</option> }
+                    </select>
+                </label>
+            }
+            <label>Date<input type="date" @bind="receivedOn" max="@Time.Today.ToString("yyyy-MM-dd")" /></label>
+            <label>Reference <span class="opt">UTR, cheque or receipt no.</span><input @bind="reference" maxlength="100" class="mono" /></label>
+        </div>
+        <label>@(kind == "Payment" ? "Notes" : "Reason") @if (kind == "Payment") { <span class="opt">optional</span> }<textarea rows="2" maxlength="300" @bind="paymentNotes" @bind:event="oninput"></textarea></label>
+        <Notice Message="@paymentProblem?.Message" />
+    }
+</ConfirmDialog>
+
+<ConfirmDialog @bind-Open="voidOpen" Title="Void this invoice?" ConfirmText="Void invoice" Danger="true" Busy="busy" CanConfirm="@(voidReason.Trim().Length >= 3)" OnConfirm="VoidAsync">
+    <p>The invoice number stays used and the invoice remains on record as void. Its shipments become available to invoice again.</p>
+    <label>Reason<textarea rows="2" maxlength="500" @bind="voidReason" @bind:event="oninput" placeholder="e.g. Billed to the wrong customer"></textarea></label>
+    <Notice Message="@voidProblem?.Message" />
+</ConfirmDialog>

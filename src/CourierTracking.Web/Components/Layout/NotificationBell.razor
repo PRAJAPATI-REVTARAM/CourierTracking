@@ -1,0 +1,61 @@
+@* Top-bar bell: work waiting for the signed-in user, refreshed every minute and whenever the panel opens. *@
+<div class="bell" @ref="container">
+    <button type="button" class="icon-btn bell-btn" @ref="trigger" aria-haspopup="dialog" aria-expanded="@(open ? "true" : "false")" aria-controls="alerts-panel"
+            aria-label="@ButtonLabel" title="Alerts" @onclick="Toggle">
+        <Icon Name="bell" />
+        @if (Badge > 0)
+        {
+            <span class="bell-badge @BadgeClass" aria-hidden="true">@(Badge > 9 ? "9+" : Badge.ToString())</span>
+        }
+    </button>
+    @if (open)
+    {
+        <div class="alerts-panel" id="alerts-panel" role="dialog" aria-label="Alerts">
+            <div class="alerts-head">
+                <strong>Alerts</strong>
+                <button type="button" class="btn btn-ghost btn-sm" @onclick="RefreshAsync" disabled="@loading" aria-label="Refresh alerts">
+                    <Icon Name="refresh" Size="15" /><span>@(loading ? "Refreshing…" : "Refresh")</span>
+                </button>
+            </div>
+            @if (failed && alerts is null)
+            {
+                <p class="alerts-empty">Alerts could not be loaded. Try again in a moment.</p>
+            }
+            else if (alerts is null)
+            {
+                <div class="alerts-list" aria-busy="true">
+                    @for (var i = 0; i < 3; i++) { <div class="alerts-skeleton"></div> }
+                </div>
+            }
+            else if (alerts.Items.Count == 0)
+            {
+                <div class="alerts-empty"><Icon Name="check" Size="20" /><span>You're all caught up. Nothing needs attention right now.</span></div>
+            }
+            else
+            {
+                <ul class="alerts-list">
+                    @foreach (var a in alerts.Items)
+                    {
+                        var info = Describe(a);
+                        <li>
+                            <a class="alert-item sev-@a.Severity" href="@info.Href" @onclick="Close">
+                                <span class="alert-icon" aria-hidden="true"><Icon Name="@info.Icon" Size="17" /></span>
+                                <span class="alert-text">
+                                    <strong>@info.Title</strong>
+                                    <small>@info.Detail</small>
+                                </span>
+                                <span class="alert-count">@a.Count.ToString("#,##0")</span>
+                                <span class="sr-only">, @SeverityLabel(a.Severity)</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            @if (alerts is not null)
+            {
+                <p class="alerts-foot">Updated @Time.Time(alerts.GeneratedUtc)@(failed ? " · last refresh failed" : "")</p>
+            }
+        </div>
+    }
+    <span class="sr-only" role="status" aria-live="polite">@announcement</span>
+</div>

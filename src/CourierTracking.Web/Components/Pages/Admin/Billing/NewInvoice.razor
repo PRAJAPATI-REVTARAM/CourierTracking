@@ -1,0 +1,109 @@
+@page "/admin/invoices/new"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+@implements IDisposable
+<PageTitle>New invoice | CourierTracking</PageTitle>
+
+<PageHeader Title="New invoice" Subtitle="Choose priced shipments for one customer. Shipments must be booked at the same branch and billed to the same customer account, or for walk-in bookings the same name, mobile number and state."
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Invoices", "/admin/invoices"), ("New", null)])" />
+
+<Notice Message="@problem?.Message" />
+
+<div class="grid-2-1">
+    <section class="panel table-panel">
+        <header class="panel-head">
+            <div><h2>Shipments not yet invoiced</h2><p>Oldest first, up to 200. Search to narrow the list.</p></div>
+        </header>
+        <div class="desk-bar">
+            <div class="desk-filters">
+                <span class="input-icon"><Icon Name="search" Size="16" />
+                    <input type="search" aria-label="Search shipments" placeholder="Tracking number, customer name, company or mobile" maxlength="100" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" />
+                </span>
+                @if (isAdmin && branches.Count > 0)
+                {
+                    <select aria-label="Branch" @bind="branchId" @bind:after="LoadAsync">
+                        <option value="">All branches</option>
+                        @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                    </select>
+                }
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table class="table" aria-busy="@(loading ? "true" : "false")">
+                <thead>
+                    <tr><th scope="col" class="col-check"><span class="sr-only">Select</span></th><th scope="col">Shipment</th><th scope="col">Bill to</th><th scope="col">Route</th><th scope="col" class="num">Amount</th></tr>
+                </thead>
+                <tbody>
+                    @if (loading && rows.Count == 0)
+                    {
+                        <tr><td colspan="5"><Skeleton Rows="5" /></td></tr>
+                    }
+                    @foreach (var r in rows)
+                    {
+                        var compatible = Compatible(r);
+                        <tr @key="r.ShipmentId" class="@(compatible ? "" : "row-disabled")">
+                            <td class="col-check">
+                                <input type="checkbox" aria-label="@($"Select {r.TrackingNumber}")" checked="@selected.ContainsKey(r.ShipmentId)" disabled="@(!compatible)"
+                                       title="@(compatible ? null : "Billed to a different customer, state or branch")" @onchange="e => Toggle(r, e.Value is true)" />
+                            </td>
+                            <td><a class="mono" href="/admin/shipment/@r.ShipmentId" target="_blank" rel="noopener">@r.TrackingNumber</a><small class="cell-sub">@r.BranchCode · @Time.Date(r.BookedUtc) · @r.Status</small></td>
+                            <td>
+                                @if (r.Account is { } acct) { <span>@acct.Name</span><small class="cell-sub">Account <span class="mono">@acct.Code</span> · sender</small> }
+                                else { @r.CustomerName<small class="cell-sub">@(r.CustomerCompany ?? r.CustomerMobile) · @(r.BillToParty == "Receiver" ? "receiver (to pay)" : "sender")</small> }
+                            </td>
+                            <td>@City(r.OriginCity) → @City(r.DestinationCity)</td>
+                            <td class="num nowrap">@PortalText.Money(r.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (!loading && rows.Count == 0 && problem is null)
+            {
+                <EmptyState Title="Nothing to invoice" Text="Every priced shipment in scope is already on an invoice. Shipments without a rate card have no price and are not listed." IconName="receipt" />
+            }
+        </div>
+    </section>
+
+    <section class="panel">
+        <header class="panel-head"><div><h2>Invoice</h2><p>@(selected.Count == 0 ? "No shipments selected" : $"{selected.Count} shipment{(selected.Count == 1 ? "" : "s")} selected")</p></div></header>
+        @if (selected.Count == 0)
+        {
+            <p class="muted">Select a shipment to start. Only shipments for the same customer can be added after that.</p>
+        }
+        else
+        {
+            var first = selected.Values.First();
+            <dl class="facts facts-1">
+                @if (first.Account is { } account)
+                {
+                    <div><dt>Bill to</dt><dd><a href="/admin/customers/@account.Id">@account.Name</a> <span class="mono muted">@account.Code</span><small class="cell-sub">Invoiced with the account's name, address, GSTIN and payment terms.</small></dd></div>
+                }
+                else
+                {
+                    <div><dt>Bill to</dt><dd>@first.CustomerName@(first.CustomerCompany is null ? "" : $", {first.CustomerCompany}")</dd></div>
+                    <div><dt>Mobile</dt><dd>@first.CustomerMobile</dd></div>
+                }
+                <div><dt>State</dt><dd>@(first.CustomerState ?? "Not recorded")</dd></div>
+                <div><dt>Branch</dt><dd>@first.BranchCode</dd></div>
+                <div><dt>Total (incl. tax)</dt><dd class="strong">@PortalText.Money(selected.Values.Sum(x => x.Total))</dd></div>
+            </dl>
+            <ul class="chip-list">
+                @foreach (var s in selected.Values)
+                {
+                    <li><span class="mono">@s.TrackingNumber</span> <button type="button" class="icon-btn icon-btn-sm" aria-label="@($"Remove {s.TrackingNumber}")" @onclick="() => Toggle(s, false)"><Icon Name="x" Size="14" /></button></li>
+                }
+            </ul>
+        }
+        <label>Customer GSTIN <span class="opt">@(selected.Values.FirstOrDefault()?.Account is not null ? "leave empty to use the account's GSTIN" : "optional, for business customers")</span>
+            <input @bind="customerTaxId" maxlength="15" placeholder="e.g. 06AABCU9603R1ZM" class="mono" autocomplete="off" />
+        </label>
+        <label>Invoice date
+            <input type="date" @bind="issueDate" min="@Today.AddDays(-31).ToString("yyyy-MM-dd")" max="@Today.ToString("yyyy-MM-dd")" />
+        </label>
+        <label>Notes <span class="opt">printed on the invoice</span><textarea rows="2" maxlength="500" @bind="notes"></textarea></label>
+        <Notice Message="@createProblem?.Message" />
+        <div class="form-actions">
+            <a class="btn btn-ghost" href="/admin/invoices">Cancel</a>
+            <button type="button" class="btn btn-primary" disabled="@(busy || selected.Count == 0)" @onclick="CreateAsync"><Icon Name="receipt" Size="16" /> @(busy ? "Issuing…" : "Issue invoice")</button>
+        </div>
+    </section>
+</div>

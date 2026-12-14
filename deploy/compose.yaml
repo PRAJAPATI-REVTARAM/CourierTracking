@@ -1,0 +1,103 @@
+# CourierTracking on Docker Compose: SQL Server, a one-off migration step and the two apps.
+#   cp .env.example .env      (then set every password and the signing key)
+#   docker compose up --build
+# Web: http://localhost:8080   (put a TLS-terminating reverse proxy in front of it for anything beyond a local trial)
+#
+# Start-up order: sqlserver → db-init (database + least-privilege logins) → migrate (schema, as courier_migrator)
+#   → db-grants (append-only audit log) → api → web. The apps connect as courier_app, which cannot change the schema.
+name: courier-tracking
+
+x-sqlcmd: &sqlcmd
+  image: mcr.microsoft.com/mssql/server:2022-latest
+  depends_on:
+    sqlserver: { condition: service_healthy }
+  volumes:
+    - ../database/11-least-privilege-logins.sql:/scripts/11-least-privilege-logins.sql:ro
+  entrypoint:
+    - /opt/mssql-tools18/bin/sqlcmd
+    - -S
+    - sqlserver
+    - -U
+    - sa
+    - -P
+    - ${SA_PASSWORD:?Set SA_PASSWORD in .env}
+    - -C
+    - -b
+    - -I
+    - -i
+    - /scripts/11-least-privilege-logins.sql
+    - -v
+    - DatabaseName=${DB_NAME:-CourierTrackingDb}
+    - AppLogin=courier_app
+    - AppPassword=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    - MigratorLogin=courier_migrator
+    - MigratorPassword=${MIGRATOR_DB_PASSWORD:?Set MIGRATOR_DB_PASSWORD in .env}
+  restart: "no"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD in .env}
+      MSSQL_PID: ${MSSQL_PID:-Express}
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  db-init:
+    <<: *sqlcmd
+
+  migrate:
+    build: { context: .., target: migrator }
+    image: courier-tracking/migrator:${TAG:-local}
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+    command:
+      - --connection
+      - Server=sqlserver;Database=${DB_NAME:-CourierTrackingDb};User Id=courier_migrator;Password=${MIGRATOR_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True
+    restart: "no"
+
+  db-grants:
+    <<: *sqlcmd
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    build: { context: .., target: api }
+    image: courier-tracking/api:${TAG:-local}
+    depends_on:
+      db-grants: { condition: service_completed_successfully }
+    environment: &app-env
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__CourierDb: Server=sqlserver;Database=${DB_NAME:-CourierTrackingDb};User Id=courier_app;Password=${APP_DB_PASSWORD};Encrypt=True;TrustServerCertificate=True
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Operations__TimeZone: ${TIME_ZONE:-Asia/Kolkata}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    volumes:
+      - pod-files:/app/data
+    restart: unless-stopped
+
+  web:
+    build: { context: .., target: web }
+    image: courier-tracking/web:${TAG:-local}
+    depends_on:
+      api: { condition: service_started }
+    environment:
+      <<: *app-env
+      Api__BaseUrl: http://api:8080
+      COURIER_ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
+      COURIER_ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      PublicSite__DisplayTimeZone: ${TIME_ZONE:-Asia/Kolkata}
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  sqldata:
+  pod-files:

@@ -1,0 +1,14 @@
+@* Single-series horizontal bars (one colour, so no legend). Values are printed at the bar end in text colour. *@
+<ul class="barlist" aria-label="@AriaLabel">
+    @foreach (var (label, value, href) in Items)
+    {
+        <li>
+            <div class="barlist-row">
+                @if (href is null) { <span class="barlist-label">@label</span> }
+                else { <a class="barlist-label" href="@href">@label</a> }
+                <strong class="barlist-value">@PortalText.Number(value)</strong>
+            </div>
+            <div class="barlist-track" aria-hidden="true"><i style="width:@Width(value)%"></i></div>
+        </li>
+    }
+</ul>

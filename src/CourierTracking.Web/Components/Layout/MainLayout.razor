@@ -1,0 +1,171 @@
+@inherits LayoutComponentBase
+
+<AuthorizeView Roles="Admin,BranchManager,Staff,DeliveryAgent">
+    <Authorized Context="ws">
+        @{ var user = ws.User; var name = PortalClaims.Name(user); var role = PortalClaims.PrimaryRole(user); }
+        <div class="site-shell portal @(navOpen ? "nav-open" : "")" data-theme="@(dark ? "dark" : "light")">
+            <a class="skip-link" href="#portal-main">Skip to content</a>
+            <aside class="sidebar" id="portal-nav" aria-label="Workspace navigation">
+                <div class="sidebar-brand">
+                    <a class="brand" href="@(role is "Admin" or "BranchManager" ? "/admin" : "/admin/shipments")"><span class="brand-symbol" aria-hidden="true"><BrandMark /></span> Courier<span>Tracking</span></a>
+                    <button type="button" class="icon-btn sidebar-close" aria-label="Close navigation" @onclick="() => navOpen = false"><Icon Name="x" /></button>
+                </div>
+                <nav class="sidebar-nav">
+                    @if (role is "Admin" or "BranchManager")
+                    {
+                        <span class="nav-group">Overview</span>
+                        <NavItem Href="/admin" IconName="dashboard" Label="Dashboard" Active="@IsActive("/admin")" />
+                    }
+                    <span class="nav-group">Operations</span>
+                    <NavItem Href="/admin/shipments" IconName="list" Label="@(role is "DeliveryAgent" or "Staff" ? "My shipments" : "Shipments")" Active="@IsActive("/admin/shipments")" />
+                    @if (role != "DeliveryAgent")
+                    {
+                        <NavItem Href="/admin/new" IconName="plus" Label="Create shipment" Active="@IsActive("/admin/new")" />
+                        <NavItem Href="/admin/pickups" IconName="pickup" Label="@(role == "Staff" ? "My pickups" : "Pickup management")" Active="@IsActive("/admin/pickups")" />
+                    }
+                    @if (role != "Staff")
+                    {
+                        <NavItem Href="/admin/deliveries" IconName="truck" Label="@(role == "DeliveryAgent" ? "My deliveries" : "Delivery management")" Active="@IsActive("/admin/deliveries")" />
+                    }
+                    @if (role is "Admin" or "BranchManager")
+                    {
+                        <NavItem Href="/admin/manifests" IconName="warehouse" Label="Dispatch manifests" Active="@IsActive("/admin/manifests")" />
+                    }
+                    <NavItem Href="/admin/shipments?delayed=true" IconName="hourglass" Label="Overdue" Active="@IsActive("/admin/shipments?delayed=true")" />
+                    @if (role is "Admin" or "BranchManager" or "Staff")
+                    {
+                        <span class="nav-group">Customers &amp; billing</span>
+                        <NavItem Href="/admin/customers" IconName="user" Label="Customers" Active="@IsActive("/admin/customers")" />
+                        <NavItem Href="/admin/invoices" IconName="receipt" Label="Invoices" Active="@IsActive("/admin/invoices")" />
+                        @if (role != "Staff")
+                        {
+                            <NavItem Href="/admin/cod" IconName="wallet" Label="Cash on delivery" Active="@IsActive("/admin/cod")" />
+                        }
+                    }
+                    @if (role is "Admin" or "BranchManager")
+                    {
+                        <span class="nav-group">Insights</span>
+                        <NavItem Href="/admin/reports" IconName="trending" Label="Reports" Active="@IsActive("/admin/reports")" />
+                        <span class="nav-group">Organisation</span>
+                        <NavItem Href="/admin/branches" IconName="building" Label="@(role == "Admin" ? "Branches & hubs" : "My branch")" Active="@IsActive("/admin/branches")" />
+                        <NavItem Href="/admin/staff" IconName="users" Label="@(role == "Admin" ? "Staff management" : "Branch team")" Active="@IsActive("/admin/staff")" />
+                    }
+                    @if (role == "Admin")
+                    {
+                        <span class="nav-group">Settings</span>
+                        <NavItem Href="/admin/locations" IconName="map-pin" Label="Location masters" Active="@IsActive("/admin/locations")" />
+                        <NavItem Href="/admin/settings/billing" IconName="calculator" Label="Pricing & tax" Active="@IsActive("/admin/settings/billing")" />
+                        <NavItem Href="/admin/notifications" IconName="bell" Label="Notification outbox" Active="@IsActive("/admin/notifications")" />
+                        <NavItem Href="/admin/settings/notifications" IconName="mail" Label="Notification templates" Active="@IsActive("/admin/settings/notifications")" />
+                        <NavItem Href="/admin/audit" IconName="shield" Label="Audit log" Active="@IsActive("/admin/audit")" />
+                    }
+                </nav>
+                <div class="sidebar-foot">
+                    <a href="/track" target="_blank" rel="noopener"><Icon Name="external" Size="16" /> Public tracking site</a>
+                </div>
+            </aside>
+            <div class="sidebar-scrim" @onclick="() => navOpen = false" aria-hidden="true"></div>
+
+            <div class="portal-main">
+                <header class="portal-top">
+                    <button type="button" class="icon-btn menu-btn" aria-label="Open navigation" aria-controls="portal-nav" aria-expanded="@(navOpen ? "true" : "false")" @onclick="() => navOpen = true"><Icon Name="menu" /></button>
+                    <form class="global-search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
+                        <Icon Name="search" Size="17" />
+                        <label for="global-search" class="sr-only">Search shipments</label>
+                        <input id="global-search" type="search" placeholder="Search tracking number, name, mobile or city" @bind="query" maxlength="100" autocomplete="off" />
+                        <kbd aria-hidden="true">Enter</kbd>
+                    </form>
+                    <div class="top-actions">
+                        @if (role != "DeliveryAgent")
+                        {
+                            <a class="btn btn-primary btn-sm quick-add" href="/admin/new"><Icon Name="plus" Size="16" /><span>New shipment</span></a>
+                        }
+                        <NotificationBell Role="@role" />
+                        <div class="theme-picker" @ref="themeMenu">
+                            <button type="button" class="icon-btn" @ref="themeButton" title="Theme: @ThemeName(choice)" aria-label="Theme: @ThemeName(choice)" aria-haspopup="menu"
+                                    aria-expanded="@(themeOpen ? "true" : "false")" @onclick="ToggleThemeMenu"><Icon Name="@ThemeIcon(choice)" /></button>
+                            @if (themeOpen)
+                            {
+                                <div class="profile-menu theme-menu" role="menu" aria-label="Theme">
+                                    @foreach (var option in ThemePreferences.All)
+                                    {
+                                        <button type="button" class="menu-item @(option == choice ? "is-selected" : "")" role="menuitemradio" aria-checked="@(option == choice ? "true" : "false")"
+                                                @onclick="() => ChooseTheme(option)">
+                                            <Icon Name="@ThemeIcon(option)" Size="16" /> @ThemeName(option)
+                                            @if (option == choice) { <span class="menu-check" aria-hidden="true"><Icon Name="check-plain" Size="15" /></span> }
+                                        </button>
+                                    }
+                                    <p class="menu-note">Saved to your account, so it follows you to other browsers.</p>
+                                </div>
+                            }
+                        </div>
+                        <div class="profile" @ref="profileMenu">
+                            <button type="button" class="profile-btn" @ref="profileButton" aria-haspopup="menu" aria-expanded="@(profileOpen ? "true" : "false")" @onclick="ToggleProfile">
+                                <span class="avatar" aria-hidden="true">@PortalClaims.Initials(name)</span>
+                                <span class="profile-text"><strong>@name</strong><small>@PortalText.Role(role)</small></span>
+                                <Icon Name="chevron-down" Size="16" />
+                            </button>
+                            @if (profileOpen)
+                            {
+                                <div class="profile-menu" role="menu">
+                                    <div class="profile-head"><strong>@name</strong><small>@user.Identity?.Name</small><span class="badge badge-info">@PortalText.Role(role)</span></div>
+                                    <a class="menu-item" role="menuitem" href="/account/security"><Icon Name="lock" Size="16" /> Account security</a>
+                                    <form method="post" action="/auth/logout" data-enhance="false">
+                                        <AntiforgeryToken />
+                                        <button class="menu-item" type="submit" role="menuitem"><Icon Name="logout" Size="16" /> Sign out</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </header>
+                <main id="portal-main" class="portal-content">
+                    @if (user.HasClaim(c => c.Type == PortalClaims.MfaSetupRequired) && !OnSecurityPage)
+                    {
+                        @* The API refuses this session's requests too (except the account's own settings) until setup is done. *@
+                        <section class="panel mfa-gate" role="alert">
+                            <Icon Name="shield" Size="28" />
+                            <h1>Set up two-step verification</h1>
+                            <p>Your role requires a code from an authenticator app when you sign in. It takes about a minute.</p>
+                            <a class="btn btn-primary" href="/account/security?required=1">Set it up now</a>
+                        </section>
+                    }
+                    else
+                    {
+                        @Body
+                    }
+                </main>
+            </div>
+            <ToastHost />
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <div class="site-shell" data-theme="@(dark ? "dark" : "light")">
+            <header class="topbar">
+                <div class="nav-inner">
+                    <a class="brand" href="/"><span class="brand-symbol" aria-hidden="true"><BrandMark /></span> Courier<span>Tracking</span><small>LOGISTICS CLOUD</small></a>
+                    <nav class="primary-nav" aria-label="Main navigation">
+                        <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+                        <NavLink href="/track">Track Shipment</NavLink>
+                        <NavLink href="/services">Services</NavLink>
+                        <NavLink href="/about">About Us</NavLink>
+                        <NavLink href="/contact">Contact Us</NavLink>
+                    </nav>
+                    <div class="nav-actions">
+                        <button type="button" class="theme-toggle" title="@(dark ? "Switch to light theme" : "Switch to dark theme")" aria-label="@(dark ? "Switch to light theme" : "Switch to dark theme")" @onclick="ToggleTheme"><Icon Name="@(dark ? "sun" : "moon")" Size="18" /></button>
+                        <a class="btn btn-small" href="/login">Staff Login ↗</a>
+                    </div>
+                </div>
+            </header>
+            <main class="container">@Body</main>
+            <footer class="site-footer">
+                <div class="footer-inner">
+                    <div><a class="brand footer-brand" href="/"><span class="brand-symbol" aria-hidden="true"><BrandMark /></span> Courier<span>Tracking</span></a><p>Clarity at every checkpoint. Smart shipment visibility for modern logistics.</p></div>
+                    <div><strong>Explore</strong><a href="/">Home</a><a href="/track">Track Shipment</a><a href="/services">Services</a></div>
+                    <div><strong>Company</strong><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/login">Staff Portal</a></div>
+                </div>
+                <div class="footer-bottom">© @DateTime.UtcNow.Year CourierTracking. All rights reserved. <span>Built for reliable logistics operations.</span></div>
+            </footer>
+        </div>
+    </NotAuthorized>
+</AuthorizeView>

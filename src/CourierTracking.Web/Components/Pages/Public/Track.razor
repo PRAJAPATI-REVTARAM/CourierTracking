@@ -1,0 +1,86 @@
+@page "/track"
+@page "/track/{Number}"
+@implements IAsyncDisposable
+
+<PageTitle>@PageTitleText</PageTitle>
+<HeadContent>
+    <meta name="description" content="Track your shipment with your tracking number. See the current status, delivery progress and every recorded checkpoint." />
+    @if (Number is not null)
+    {
+        @* Individual shipment pages must not be indexed by search engines. *@
+        <meta name="robots" content="noindex, nofollow" />
+    }
+</HeadContent>
+
+<section class="track-hero">
+    <div class="track-hero-inner">
+        <div class="eyebrow">SHIPMENT TRACKING</div>
+        <h1>Track your shipment</h1>
+        <p>Enter your tracking number to see where your shipment is and every checkpoint it has passed.</p>
+        <TrackingSearchBox Value="@(View?.Number ?? Number)" Busy="loading" OnSearch="SearchAsync" />
+    </div>
+</section>
+
+<div class="track-body" aria-busy="@(loading ? "true" : "false")">
+    <p class="sr-only" aria-live="polite">@announcement</p>
+
+    @if (loading && View?.Kind != TrackingViewKind.Found)
+    {
+        <TrackingSkeleton />
+    }
+    else if (View is null)
+    {
+        <div class="track-intro">
+            <div class="track-card track-intro-card">
+                <span class="track-intro-icon"><Icon Name="package" Size="22" /></span>
+                <h2>Where is my tracking number?</h2>
+                <p>It's printed on your booking receipt and airway bill, and included in your booking confirmation. It looks like <strong>CRX2026000001</strong>.</p>
+            </div>
+            <div class="track-card track-intro-card">
+                <span class="track-intro-icon"><Icon Name="live" Size="22" /></span>
+                <h2>Live status updates</h2>
+                <p>Keep this page open: when our team records a new checkpoint, it appears automatically — no need to reload.</p>
+            </div>
+            <div class="track-card track-intro-card">
+                <span class="track-intro-icon"><Icon Name="shield" Size="22" /></span>
+                <h2>Private by design</h2>
+                <p>Public tracking shows milestones and city-level locations only. Names, addresses and phone numbers are never displayed.</p>
+            </div>
+        </div>
+    }
+    else if (View.Kind == TrackingViewKind.Found && View.Shipment is { } shipment)
+    {
+        <div class="track-result @(highlightUpdate ? "is-updated" : null)">
+            <TrackingSummary Shipment="shipment" LiveState="liveState" Watching="subscribedNumber is not null"
+                             Refreshing="loading" OnRefresh="RefreshAsync" />
+
+            @if (!shipment.IsTerminal && shipment.Events.Count <= 1)
+            {
+                <div class="track-notice tone-info">
+                    <Icon Name="hourglass" Size="18" />
+                    <span><strong>Tracking updates pending.</strong> Your shipment is booked. Further checkpoints will appear here once it has been picked up.</span>
+                </div>
+            }
+            else if (shipment.IsException)
+            {
+                <div class="track-notice tone-@shipment.StatusTone">
+                    <Icon Name="alert" Size="18" />
+                    <span><strong>@shipment.StatusTitle.</strong> @shipment.StatusHeadline If you have questions, <a href="/contact">contact our support team</a> with your tracking number.</span>
+                </div>
+            }
+
+            <TrackingProgress Stages="shipment.Stages" />
+            <TrackingTimeline Events="shipment.Events" />
+
+            <p class="track-privacy">
+                <Icon Name="shield" Size="16" />
+                For your privacy, public tracking shows milestones and city-level locations only.
+                Delivery estimates and live vehicle location are not shown because they are not yet recorded for this shipment.
+            </p>
+        </div>
+    }
+    else
+    {
+        <TrackingStateMessage Kind="View.Kind" Number="@View.Number" RetryAfterSeconds="View.RetryAfterSeconds" OnRetry="RefreshAsync" />
+    }
+</div>

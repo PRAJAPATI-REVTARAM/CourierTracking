@@ -1,0 +1,5 @@
+@{ var text = Problem?.For(Field); }
+@if (text is not null)
+{
+    <span class="field-error" role="alert">@text</span>
+}

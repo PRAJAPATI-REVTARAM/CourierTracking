@@ -1,0 +1,10 @@
+bin/
+obj/
+# Private proof-of-delivery files (local storage). Never commit or package them.
+App_Data/
+*.user
+.vs/
+
+# Docker Compose secrets
+deploy/.env
+.env

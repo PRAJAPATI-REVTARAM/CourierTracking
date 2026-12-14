@@ -1,0 +1,62 @@
+@page "/admin/manifests/{Id:guid}/print"
+@layout CourierTracking.Web.Components.Layout.PrintLayout
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+<PageTitle>@(m is null ? "Manifest" : $"Manifest {m.Manifest.Number}")</PageTitle>
+
+<div class="print-toolbar no-print">
+    <a class="btn btn-ghost btn-sm" href="/admin/manifests/@Id"><Icon Name="chevron-left" Size="15" /> Back to manifest</a>
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Print" disabled="@(m is null)"><Icon Name="printer" Size="15" /> Print or save as PDF</button>
+</div>
+
+@if (problem is not null)
+{
+    <div class="print-message"><Notice Message="@problem.Message" /></div>
+}
+else if (m is null)
+{
+    <div class="print-message"><Skeleton Rows="6" /></div>
+}
+else
+{
+    var x = m.Manifest;
+    <style>@@page { size: A4; margin: 12mm; }</style>
+    <article class="sheet">
+        <header class="sheet-head">
+            <div>
+                <strong>@Site.Value.CompanyName</strong>
+                <h1>Dispatch manifest</h1>
+                <div class="sheet-barcode"><Barcode Value="@x.Number.Replace("-", "")" Height="38" /><span class="mono">@x.Number</span></div>
+            </div>
+            <dl>
+                <div><dt>From</dt><dd>@x.OriginBranchCode · @x.OriginBranchName</dd></div>
+                <div><dt>To</dt><dd>@x.DestinationBranchCode · @x.DestinationBranchName</dd></div>
+                <div><dt>Vehicle / driver</dt><dd>@(x.VehicleNumber ?? "—") @(x.DriverName is null ? "" : $"· {x.DriverName}")</dd></div>
+                <div><dt>Status</dt><dd>@x.Status@(x.DispatchedUtc is { } d ? $" · dispatched {Time.DateTimeText(d)}" : "")</dd></div>
+            </dl>
+        </header>
+        <table class="sheet-table">
+            <thead><tr><th>#</th><th>Tracking</th><th>From → To</th><th>Pcs</th><th>Chargeable kg</th><th>Payment</th><th>Item</th><th class="sign-col">Checked</th></tr></thead>
+            <tbody>
+                @{ var n = 0; }
+                @foreach (var i in m.Items)
+                {
+                    <tr>
+                        <td>@(++n)</td>
+                        <td class="mono">@i.TrackingNumber@(i.IsReturn ? " (return)" : "")</td>
+                        <td>@City(i.OriginCity) → @City(i.DestinationCity)</td>
+                        <td>@i.Pieces</td>
+                        <td>@PortalText.RecordedWeight(i.ChargeableWeightKg)</td>
+                        <td>@PortalText.Payment(i.PaymentMode)@(i.CodAmount > 0 ? $" {PortalText.Money(i.CodAmount)}" : "")</td>
+                        <td>@i.ItemStatus</td>
+                        <td class="sign-col"></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <footer class="sheet-foot">
+            <span>@m.Items.Count shipments · @m.Items.Sum(i => i.Pieces) pieces · @PortalText.Weight(m.Items.Sum(i => i.ChargeableWeightKg)) chargeable</span>
+            <span>COD on board: <strong>@PortalText.Money(m.Items.Sum(i => i.CodAmount))</strong></span>
+            <span class="sheet-sign">Dispatched by ____________________ &nbsp; Driver ____________________ &nbsp; Received by ____________________</span>
+        </footer>
+    </article>
+}

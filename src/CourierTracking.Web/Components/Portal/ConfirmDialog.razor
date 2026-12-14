@@ -1,0 +1,13 @@
+@* Modal confirmation. Escape or Cancel closes it; focus moves into the dialog when it opens. *@
+@if (Open)
+{
+    <div class="modal-backdrop" @onclick="Cancel"></div>
+    <div class="modal @(Wide ? "modal-wide" : "")" role="dialog" aria-modal="true" aria-labelledby="@($"{id}-title")" @onkeydown="KeyDown">
+        <h2 id="@($"{id}-title")">@Title</h2>
+        @ChildContent
+        <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="@($"{id}-cancel")" @onclick="Cancel" disabled="@Busy">@CancelText</button>
+            <button type="button" class="btn @(Danger ? "btn-danger" : "btn-primary")" @onclick="Confirm" disabled="@(Busy || !CanConfirm)">@(Busy ? "Working…" : ConfirmText)</button>
+        </div>
+    </div>
+}

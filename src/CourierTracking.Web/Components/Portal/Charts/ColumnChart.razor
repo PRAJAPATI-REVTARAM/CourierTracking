@@ -1,0 +1,40 @@
+@* Grouped columns (one or two series) with a per-column tooltip on hover and keyboard focus, and a table view. *@
+<div class="trend">
+    @if (Series.Count > 1)
+    {
+        <div class="chart-legend" aria-hidden="true">
+            @foreach (var s in Series) { <span><i class="key key-s@(s.Slot)"></i>@s.Name</span> }
+        </div>
+    }
+    <div class="trend-plot" role="group" aria-label="@AriaLabel">
+        <div class="trend-axis" aria-hidden="true">
+            @foreach (var tick in Ticks) { <span style="bottom:@ChartScale.Pct(tick, Max)%">@AxisFormat(tick)</span> }
+        </div>
+        <div class="trend-grid" aria-hidden="true">
+            @foreach (var tick in Ticks) { <i style="bottom:@ChartScale.Pct(tick, Max)%"></i> }
+        </div>
+        <div class="trend-bars">
+            @for (var i = 0; i < Points.Count; i++)
+            {
+                var p = Points[i];
+                <div class="trend-slot" tabindex="0" role="img" aria-label="@Describe(p)">
+                    <div class="trend-pair">
+                        @for (var s = 0; s < Series.Count; s++)
+                        {
+                            <i class="bar bar-s@(Series[s].Slot)" style="height:@ChartScale.Pct(p.Values[s] ?? 0, Max)%"></i>
+                        }
+                    </div>
+                    <span class="trend-x @(ChartScale.ShowLabel(i, Points.Count) ? "" : "is-hidden")" aria-hidden="true">@p.Label</span>
+                    <div class="chart-tip" aria-hidden="true">
+                        <span class="tip-title">@p.FullLabel</span>
+                        @for (var s = 0; s < Series.Count; s++)
+                        {
+                            <span class="tip-row"><i class="tip-key key-s@(Series[s].Slot)"></i>@Series[s].Name <strong>@Value(p.Values[s])</strong></span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <ChartTable Points="Points" Series="Series" Format="ValueFormat" FirstColumn="@FirstColumn" />
+</div>

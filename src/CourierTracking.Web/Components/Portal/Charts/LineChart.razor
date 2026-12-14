@@ -1,0 +1,68 @@
+@* Lines (one to three series). Each X position is a focusable slot: hovering or focusing it shows a crosshair and one
+   tooltip listing every series. Lines are SVG (non-scaling 2px strokes); dots and labels are HTML so they stay round
+   and crisp at any width. Values are labelled at the line ends when the ends sit apart; otherwise legend and tooltip carry them. *@
+<div class="trend line-chart">
+    @if (Series.Count > 1)
+    {
+        <div class="chart-legend" aria-hidden="true">
+            @foreach (var s in Series) { <span><i class="line-key key-s@(s.Slot)"></i>@s.Name</span> }
+        </div>
+    }
+    <div class="trend-plot line-plot" role="group" aria-label="@AriaLabel">
+        <div class="trend-axis" aria-hidden="true">
+            @foreach (var tick in Ticks) { <span style="bottom:@ChartScale.Pct(tick, Max)%">@AxisFormat(tick)</span> }
+        </div>
+        <div class="trend-grid" aria-hidden="true">
+            @foreach (var tick in Ticks) { <i style="bottom:@ChartScale.Pct(tick, Max)%"></i> }
+        </div>
+        <div class="line-layer" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                @for (var s = 0; s < Series.Count; s++)
+                {
+                    foreach (var path in Paths(s))
+                    {
+                        <path class="line line-s@(Series[s].Slot)" d="@path" />
+                    }
+                }
+            </svg>
+            @for (var s = 0; s < Series.Count; s++)
+            {
+                for (var i = 0; i < Points.Count; i++)
+                {
+                    if (Points[i].Values[s] is { } v)
+                    {
+                        <i class="dot dot-s@(Series[s].Slot) @(IsEnd(s, i) ? "dot-end" : "")" style="left:@X(i)%;bottom:@ChartScale.Pct(v, Max)%"></i>
+                    }
+                }
+            }
+            @if (EndLabelsFit)
+            {
+                @for (var s = 0; s < Series.Count; s++)
+                {
+                    if (LastIndex(s) is { } last)
+                    {
+                        <span class="end-label" style="left:@X(last)%;bottom:@ChartScale.Pct(Points[last].Values[s]!.Value, Max)%">@ValueFormat(Points[last].Values[s]!.Value)</span>
+                    }
+                }
+            }
+        </div>
+        <div class="trend-bars line-slots">
+            @for (var i = 0; i < Points.Count; i++)
+            {
+                var p = Points[i];
+                <div class="trend-slot line-slot" tabindex="0" role="img" aria-label="@Describe(p)">
+                    <i class="crosshair" aria-hidden="true"></i>
+                    <span class="trend-x @(ChartScale.ShowLabel(i, Points.Count) ? "" : "is-hidden")" aria-hidden="true">@p.Label</span>
+                    <div class="chart-tip" aria-hidden="true">
+                        <span class="tip-title">@p.FullLabel</span>
+                        @for (var s = 0; s < Series.Count; s++)
+                        {
+                            <span class="tip-row"><i class="tip-key key-s@(Series[s].Slot)"></i>@Series[s].Name <strong>@Value(p.Values[s])</strong></span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <ChartTable Points="Points" Series="Series" Format="ValueFormat" FirstColumn="@FirstColumn" />
+</div>

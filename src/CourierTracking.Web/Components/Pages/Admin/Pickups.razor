@@ -1,0 +1,111 @@
+@page "/admin/pickups"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+<PageTitle>Pickups | CourierTracking</PageTitle>
+
+<PageHeader Title="@(canSchedule ? "Pickup management" : "My pickups")"
+            Subtitle="@(canSchedule ? "Bookings waiting for collection at your branch. Select several to assign a pickup agent and time together." : "Bookings you are assigned to collect. Open one to confirm pickup or record a failed visit.")"
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Pickups", null)])">
+    <Actions>
+        @if (isAdmin || isManager) { <a class="btn btn-primary" href="/admin/new"><Icon Name="plus" Size="16" /> New booking</a> }
+    </Actions>
+</PageHeader>
+
+<section class="panel filters" aria-label="Filters">
+    <div class="filter-grid">
+        <label class="span-2">Search
+            <span class="input-icon"><Icon Name="search" Size="16" />
+                <input type="search" placeholder="Tracking number, sender, receiver, postal code or city" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" maxlength="100" />
+            </span>
+        </label>
+        @if (isAdmin)
+        {
+            <label>Branch
+                <select @bind="branchId" @bind:after="BranchChanged">
+                    <option value="">All branches (choose one to schedule)</option>
+                    @foreach (var b in branches.Where(x => x.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                </select>
+            </label>
+        }
+    </div>
+</section>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-toolbar">
+        @if (canSchedule && selected.Count > 0)
+        {
+            <div class="bulk-bar bulk-form" role="group" aria-label="Schedule selected pickups">
+                <strong>@selected.Count selected</strong>
+                <label class="inline-select">Pickup agent
+                    <select @bind="staffId" disabled="@busy">
+                        <option value="">Choose…</option>
+                        @foreach (var u in pickupStaff) { <option value="@u.Id">@u.DisplayName</option> }
+                    </select>
+                </label>
+                <label class="inline-select">Time (@Time.ZoneLabel)<input type="datetime-local" @bind="scheduledLocal" disabled="@busy" /></label>
+                <button type="button" class="btn btn-primary btn-sm" disabled="@(busy || staffId == "" || scheduledLocal is null)" @onclick="ScheduleAsync"><Icon Name="calendar" Size="15" /> @(busy ? "Scheduling…" : "Schedule pickup")</button>
+                <button type="button" class="btn btn-link btn-sm" @onclick="() => selected.Clear()">Clear</button>
+            </div>
+        }
+        else
+        {
+            <span class="muted">@PortalText.Number(queue?.TotalCount ?? 0) booking@(queue?.TotalCount == 1 ? "" : "s") awaiting collection@(queue?.TotalCount > DisplayLimit ? $" · showing the first {DisplayLimit}" : "")</span>
+            @if (canSchedule && isAdmin && branchId == "")
+            {
+                <span class="hint"><Icon Name="info" Size="14" /> Choose a branch to schedule pickups.</span>
+            }
+        }
+        <div class="toolbar-right">
+            <button type="button" class="btn btn-ghost btn-sm" @onclick="LoadAsync" disabled="@loading"><Icon Name="refresh" Size="15" /> Refresh</button>
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table class="table table-queue" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr>
+                    @if (SelectionEnabled)
+                    {
+                        <th scope="col" class="col-check"><input type="checkbox" aria-label="Select all" checked="@(items.Count > 0 && items.All(i => selected.Contains(i.Id)))" @onchange="e => SelectAll((bool)e.Value!)" disabled="@(items.Count == 0)" /></th>
+                    }
+                    <th scope="col">Tracking</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Sender</th>
+                    <th scope="col">To</th>
+                    <th scope="col">Pickup slot</th>
+                    <th scope="col">Pickup agent</th>
+                    <th scope="col">Service</th>
+                    <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="9"><Skeleton Rows="5" /></td></tr>
+                }
+                @foreach (var i in items)
+                {
+                    <tr @key="i.Id" class="@(selected.Contains(i.Id) ? "is-selected" : "")">
+                        @if (SelectionEnabled)
+                        {
+                            <td class="col-check"><input type="checkbox" aria-label="@($"Select {i.TrackingNumber}")" checked="@selected.Contains(i.Id)" @onchange="e => Select(i.Id, (bool)e.Value!)" /></td>
+                        }
+                        <td><a class="mono strong" href="/admin/shipment/@i.Id">@i.TrackingNumber</a>@if (i.BranchCode is not null) { <small class="cell-sub">@i.BranchCode</small> }</td>
+                        <td><StatusBadge Status="@i.Status" />@if (i.PickupFailures > 0) { <small class="cell-sub text-danger">@i.PickupFailures failed visit@(i.PickupFailures == 1 ? "" : "s")</small> }</td>
+                        <td>@i.SenderName<small class="cell-sub">@City(i.OriginCity)</small></td>
+                        <td>@City(i.DestinationCity)<small class="cell-sub">@i.Pieces pc · @PortalText.Payment(i.PaymentMode)</small></td>
+                        <td class="nowrap">@if (i.PickupScheduledUtc is { } at) { <span class="@(at < DateTime.UtcNow && i.Status != "PickedUp" ? "text-danger" : "")">@Time.Date(at)<small class="cell-sub">@Time.Time(at)</small></span> } else { <span class="muted">Not scheduled</span> }</td>
+                        <td>@(i.PickupStaffName ?? "—")</td>
+                        <td><span class="tag">@PortalText.Service(i.ServiceType)</span></td>
+                        <td class="col-actions"><a class="btn btn-ghost btn-sm" href="/admin/shipment/@i.Id">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No pickups waiting" Text="@(search.Length > 0 ? "Nothing matches your search." : "New bookings for your branch will appear here.")" IconName="pickup" />
+        }
+    </div>
+</section>

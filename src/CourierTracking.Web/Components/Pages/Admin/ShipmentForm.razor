@@ -1,0 +1,238 @@
+@page "/admin/new"
+@page "/admin/shipment/{Id:guid}/edit"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+@using CourierTracking.Application.Features.Shipments
+<PageTitle>@Heading | CourierTracking</PageTitle>
+
+<PageHeader Title="@Heading" Crumbs="@Crumbs">
+    <SubContent>
+        @if (IsEdit && original is not null) { <p class="page-sub">Editing <strong class="mono">@original.TrackingNumber</strong> · last changed @Time.DateTimeText(original.UpdatedUtc ?? original.BookedUtc)</p> }
+        else if (duplicateOf is not null) { <p class="page-sub">Pre-filled from <strong class="mono">@duplicateOf</strong>. A new tracking number is issued when you save.</p> }
+        else { <p class="page-sub">A tracking number is issued automatically when the booking is saved.</p> }
+    </SubContent>
+    <Actions><a class="btn btn-ghost" href="@(IsEdit ? $"/admin/shipment/{Id}" : "/admin/shipments")">Cancel</a></Actions>
+</PageHeader>
+
+@if (loadProblem is not null)
+{
+    <Notice Message="@loadProblem.Message"><a href="/admin/shipments">Back to shipments</a></Notice>
+}
+else if (!ready)
+{
+    <div class="panel"><Skeleton Rows="8" /></div>
+}
+else if (IsEdit && original is not null && !original.CanEdit)
+{
+    <Notice Kind="info" Message="@($"This shipment is {PortalText.Status(original.Status).ToLowerInvariant()} and its booking details can no longer be edited.")"><a href="/admin/shipment/@Id">Back to the shipment</a></Notice>
+}
+else
+{
+    <ol class="stepper" aria-label="Booking steps">
+        @for (var i = 0; i < Steps.Length; i++)
+        {
+            var index = i;
+            <li class="@StepCss(index)">
+                <button type="button" @onclick="() => GoTo(index)" aria-current="@(step == index ? "step" : null)">
+                    <span class="step-num">@if (StepHasErrors(index)) { <Icon Name="alert" Size="14" /> } else if (index < step) { <Icon Name="check-plain" Size="14" /> } else { @(index + 1) }</span>
+                    <span class="step-label">@Steps[index]</span>
+                </button>
+            </li>
+        }
+    </ol>
+
+    <Notice Message="@problem?.Message">
+        @if (problem?.IsConflict == true && IsEdit) { <button type="button" class="btn btn-link" @onclick="ReloadLatest">Load the latest version</button> }
+    </Notice>
+
+    <form class="panel form-panel" @onsubmit="Next" @onsubmit:preventDefault novalidate>
+        @switch (step)
+        {
+            case 0:
+                <h2 class="form-title">Booking</h2>
+                <div class="form-grid">
+                    <div class="span-2">
+                        <CustomerPicker Selected="customer" SelectedChanged="CustomerChangedAsync" />
+                        <FieldMessage Problem="problem" Field="CustomerId" />
+                        @if (customerNote is not null) { <small class="hint">@customerNote</small> }
+                    </div>
+                    <label>Shipment type
+                        <select @bind="m.ShipmentType">@foreach (var v in Enum.GetNames<ShipmentType>()) { <option value="@v">@v</option> }</select>
+                    </label>
+                    <label>Service
+                        <select @bind="m.ServiceType">@foreach (var v in Enum.GetNames<ServiceType>()) { <option value="@v">@PortalText.Service(v)</option> }</select>
+                    </label>
+                    <label>Transport mode
+                        <select @bind="m.TransportMode">@foreach (var v in Enum.GetNames<TransportMode>()) { <option value="@v">@v</option> }</select>
+                    </label>
+                    <label>Expected delivery date <span class="opt">optional</span>
+                        <input type="date" @bind="m.ExpectedDeliveryDate" min="@TodayText" />
+                        <FieldMessage Problem="problem" Field="ExpectedDeliveryDate" />
+                    </label>
+                    <label>Customer reference <span class="opt">optional</span>
+                        <input @bind="m.ReferenceNumber" maxlength="@FieldLimits.Reference" placeholder="PO or invoice number" />
+                        <FieldMessage Problem="problem" Field="ReferenceNumber" />
+                    </label>
+                    @if (!IsEdit)
+                    {
+                        @if (isAdmin)
+                        {
+                            <label>Operating branch
+                                <select @bind="m.BranchId">
+                                    <option value="">Central / unassigned</option>
+                                    @foreach (var b in branches.Where(b => b.IsActive)) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                                </select>
+                                <small class="hint">Unassigned bookings can be claimed by a branch manager.</small>
+                            </label>
+                        }
+                        else
+                        {
+                            <div class="readonly-field"><span>Operating branch</span><strong>Your branch</strong><small class="hint">Bookings are always created in your own branch.</small></div>
+                        }
+                    }
+                </div>
+                <h3 class="form-subtitle">Route</h3>
+                @if (IsEdit && original is not null && !original.CanEditRoute)
+                {
+                    <div class="readonly-field"><span>Route</span><strong>@original.OriginCity → @original.DestinationCity</strong><small class="hint">The route is fixed once the shipment leaves the Booked status.</small></div>
+                }
+                else
+                {
+                    <div class="route-fields">
+                        <div><CityPicker Label="Origin city" @bind-CityId="m.OriginCityId" /><FieldMessage Problem="problem" Field="OriginCityId" /></div>
+                        <div><CityPicker Label="Destination city" @bind-CityId="m.DestinationCityId" /><FieldMessage Problem="problem" Field="DestinationCityId" /></div>
+                    </div>
+                }
+                break;
+            case 1:
+                <h2 class="form-title">Sender</h2>
+                <ContactFields Model="m.Sender" Prefix="Sender" Problem="problem" />
+                break;
+            case 2:
+                <h2 class="form-title">Receiver</h2>
+                <ContactFields Model="m.Receiver" Prefix="Receiver" Problem="problem" />
+                break;
+            case 3:
+                <h2 class="form-title">Package</h2>
+                <div class="form-grid">
+                    <label>Package type
+                        <select @bind="m.PackageType">@foreach (var v in Enum.GetNames<PackageType>()) { <option value="@v">@v</option> }</select>
+                    </label>
+                    <label>Number of pieces
+                        <input type="number" min="1" max="@FieldLimits.MaxPackages" @bind="m.Count" />
+                        <FieldMessage Problem="problem" Field="Package.Count" />
+                    </label>
+                    <label>Actual weight (kg, total)
+                        <input type="number" min="0.001" step="0.001" @bind="m.ActualWeightKg" />
+                        <FieldMessage Problem="problem" Field="Package.ActualWeightKg" />
+                    </label>
+                    <label>Declared value (₹)
+                        <input type="number" min="0" step="0.01" @bind="m.DeclaredValue" />
+                        <FieldMessage Problem="problem" Field="Package.DeclaredValue" />
+                    </label>
+                    <label class="span-2">Contents description <span class="opt">optional</span>
+                        <input @bind="m.Description" maxlength="@FieldLimits.PackageDescription" placeholder="e.g. Fabric samples" />
+                        <FieldMessage Problem="problem" Field="Package.Description" />
+                    </label>
+                </div>
+                <h3 class="form-subtitle">Dimensions per piece <span class="opt">optional, all three or none</span></h3>
+                <div class="form-grid form-grid-3">
+                    <label>Length (cm)<input type="number" min="0.1" step="0.1" @bind="m.LengthCm" @bind:event="oninput" /></label>
+                    <label>Width (cm)<input type="number" min="0.1" step="0.1" @bind="m.WidthCm" @bind:event="oninput" /></label>
+                    <label>Height (cm)<input type="number" min="0.1" step="0.1" @bind="m.HeightCm" @bind:event="oninput" /></label>
+                </div>
+                <FieldMessage Problem="problem" Field="Package.Dimensions" />
+                <div class="weight-summary" aria-live="polite">
+                    <div><span>Actual</span><strong>@PortalText.Weight(m.ActualWeightKg)</strong></div>
+                    <div><span>Volumetric</span><strong>@(Volumetric is { } vol ? PortalText.Weight(vol) : "—")</strong></div>
+                    <div class="is-key"><span>Chargeable (estimate)</span><strong>@PortalText.Weight(Chargeable)</strong></div>
+                    <small>Volumetric = L × W × H × pieces ÷ @WeightRules.Standard.VolumetricDivisor, rounded up to @WeightRules.Standard.RoundingIncrementKg kg. The server applies the configured rule when you save.</small>
+                </div>
+                <div class="form-grid">
+                    <label class="check-field"><input type="checkbox" @bind="m.IsFragile" /> Fragile, handle with care</label>
+                    <label class="span-2">Special handling instructions <span class="opt">optional, staff only</span>
+                        <textarea rows="2" @bind="m.SpecialInstructions" maxlength="@FieldLimits.SpecialInstructions"></textarea>
+                        <FieldMessage Problem="problem" Field="Package.SpecialInstructions" />
+                    </label>
+                </div>
+                break;
+            default:
+                <h2 class="form-title">Payment</h2>
+                <div class="form-grid">
+                    <fieldset class="span-2 radio-cards">
+                        <legend>Payment mode</legend>
+                        @foreach (var v in Enum.GetNames<PaymentMode>())
+                        {
+                            <label class="radio-card @(m.PaymentMode == v ? "on" : "")">
+                                <input type="radio" name="payment" value="@v" checked="@(m.PaymentMode == v)" @onchange="() => SetPayment(v)" />
+                                <strong>@PortalText.Payment(v)</strong>
+                                <small>@(v switch { "Prepaid" => "Paid at booking", "CashOnDelivery" => "Courier collects from the receiver", _ => "Receiver pays the freight" })</small>
+                            </label>
+                        }
+                    </fieldset>
+                    @if (m.PaymentMode == "CashOnDelivery")
+                    {
+                        <label>Amount to collect (₹)
+                            <input type="number" min="0.01" step="0.01" @bind="m.CodAmount" @bind:after="RefreshQuoteAsync" />
+                            <FieldMessage Problem="problem" Field="CodAmount" />
+                        </label>
+                    }
+                </div>
+                <section class="quote-panel" aria-live="polite">
+                    <header><Icon Name="calculator" Size="16" /> <strong>Estimated charges</strong>@if (quoting) { <span class="muted"> · calculating…</span> }</header>
+                    @if (quote is { Priced: true, Charges: { } q })
+                    {
+                        <dl class="quote-lines">
+                            <div><dt>Freight · @PortalText.Weight(quote.ChargeableWeightKg) · @quote.ZoneLabel</dt><dd>@PortalText.Money(q.Freight)</dd></div>
+                            <div><dt>Fuel surcharge @PortalText.Rate(q.FuelSurchargePercent)</dt><dd>@PortalText.Money(q.FuelSurcharge)</dd></div>
+                            @if (q.CodFee > 0) { <div><dt>COD fee</dt><dd>@PortalText.Money(q.CodFee)</dd></div> }
+                            <div><dt>@q.TaxName @PortalText.Rate(q.TaxRatePercent)</dt><dd>@PortalText.Money(q.Cgst + q.Sgst + q.Igst)</dd></div>
+                            <div class="quote-total"><dt>Total</dt><dd>@PortalText.Money(q.Total)</dd></div>
+                        </dl>
+                        @if (quote.PricingBasis is { } basis && customer is not null) { <p class="hint"><Icon Name="users" Size="14" /> @basis for @customer.Name.</p> }
+                        @if (customer is { OnCredit: true, AvailableCredit: { } available } && m.PaymentMode != "ToPay" && q.Total > available)
+                        {
+                            <p class="field-error">This booking (@PortalText.Money(q.Total)) is more than the account's available credit (@PortalText.Money(available)). It will be refused unless it is booked as To pay.</p>
+                        }
+                        <p class="hint">@(IsEdit ? "Saving reprices the shipment if the route, service, weight or payment changed, unless it is already invoiced." : "The booking is priced again on the server when it is saved.")</p>
+                    }
+                    else if (quote is { Priced: false })
+                    {
+                        <p class="hint">@quote.Message The booking can still be saved; it is priced once a rate card exists.</p>
+                    }
+                    else if (quoteError is not null)
+                    {
+                        <p class="hint">No estimate: @quoteError</p>
+                    }
+                    else if (!quoting)
+                    {
+                        <p class="hint">Choose the route and enter the weight to see an estimate.</p>
+                    }
+                </section>
+
+                <h3 class="form-subtitle">Review</h3>
+                <dl class="review">
+                    <div><dt>Customer</dt><dd>@(customer is null ? "Walk-in (no account)" : $"{customer.Name} · {customer.Code}")</dd></div>
+                    <div><dt>Service</dt><dd>@PortalText.Service(m.ServiceType) · @m.ShipmentType · @m.TransportMode</dd></div>
+                    <div><dt>Expected</dt><dd>@PortalText.Date(m.ExpectedDeliveryDate)</dd></div>
+                    <div><dt>Sender</dt><dd>@Display(m.Sender.Name) · @Display(m.Sender.Mobile)</dd></div>
+                    <div><dt>Receiver</dt><dd>@Display(m.Receiver.Name) · @Display(m.Receiver.Mobile)</dd></div>
+                    <div><dt>Package</dt><dd>@m.Count × @m.PackageType · @PortalText.Weight(Chargeable) chargeable@(m.IsFragile ? " · Fragile" : "")</dd></div>
+                    <div><dt>Payment</dt><dd>@PortalText.Payment(m.PaymentMode)@(m.PaymentMode == "CashOnDelivery" ? $" · {PortalText.Money(m.CodAmount)}" : "")</dd></div>
+                </dl>
+                break;
+        }
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-ghost" @onclick="Back" disabled="@(step == 0 || saving)"><Icon Name="chevron-left" Size="16" /> Back</button>
+            <span class="muted">Step @(step + 1) of @Steps.Length</span>
+            @if (step < Steps.Length - 1)
+            {
+                <button type="submit" class="btn btn-primary">Continue <Icon Name="chevron-right" Size="16" /></button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-primary" disabled="@saving">@(saving ? "Saving…" : IsEdit ? "Save changes" : "Book shipment")</button>
+            }
+        </div>
+    </form>
+}

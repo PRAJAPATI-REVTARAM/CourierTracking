@@ -1,0 +1,13 @@
+@* The same numbers as the chart, without hovering: every chart has one. *@
+<details class="chart-table">
+    <summary>Show as table</summary>
+    <table>
+        <thead><tr><th scope="col">@FirstColumn</th>@foreach (var s in Series) { <th scope="col" class="num">@s.Name</th> }</tr></thead>
+        <tbody>
+            @foreach (var p in Points)
+            {
+                <tr><td>@p.FullLabel</td>@for (var i = 0; i < Series.Count; i++) { <td class="num">@(p.Values[i] is { } v ? Format(v) : "—")</td> }</tr>
+            }
+        </tbody>
+    </table>
+</details>

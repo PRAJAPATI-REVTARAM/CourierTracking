@@ -1,0 +1,79 @@
+
+<section class="track-card track-summary tone-@Shipment.StatusTone" aria-labelledby="track-summary-title">
+    <div class="track-summary-top">
+        <div>
+            <span class="track-label">Tracking number</span>
+            <h2 id="track-summary-title" class="track-number">@Shipment.TrackingNumber</h2>
+        </div>
+        <TrackingStatusBadge Title="@Shipment.StatusTitle" Tone="@Shipment.StatusTone" Icon="@CurrentIcon" />
+    </div>
+
+    <p class="track-headline">@Shipment.StatusHeadline</p>
+
+    <div class="track-route" aria-label="Route from @Shipment.OriginCity to @Shipment.DestinationCity">
+        <div class="track-route-end">
+            <span class="track-label">From</span>
+            <strong>@Shipment.OriginCity</strong>
+        </div>
+        <div class="track-route-line" aria-hidden="true">
+            <span class="track-route-dot"></span>
+            <span class="track-route-track"><span class="track-route-fill" style="width:@ProgressPercent%"></span></span>
+            <span class="track-route-dot end"></span>
+        </div>
+        <div class="track-route-end end">
+            <span class="track-label">To</span>
+            <strong>@Shipment.DestinationCity</strong>
+        </div>
+    </div>
+
+    <dl class="track-facts">
+        <div>
+            <dt><Icon Name="calendar" Size="15" /> Booked on</dt>
+            <dd>@Time.Date(Shipment.BookedUtc)</dd>
+        </div>
+        @if (Shipment.ServiceType is not null)
+        {
+            <div>
+                <dt><Icon Name="zap" Size="15" /> Service</dt>
+                <dd>@Shipment.ServiceType@(Shipment.PackageCount is { } pieces ? $" · {pieces} piece{(pieces == 1 ? "" : "s")}" : "")</dd>
+            </div>
+        }
+        @if (Shipment.DeliveredUtc is null && Shipment.ExpectedDeliveryDate is { } expected && !Shipment.IsTerminal)
+        {
+            <div>
+                <dt><Icon Name="hourglass" Size="15" /> Expected delivery</dt>
+                <dd>@expected.ToString("ddd, dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                    @if (Shipment.IsRunningLate) { <span class="running-late">Running late. We will update the date as soon as possible.</span> }</dd>
+            </div>
+        }
+        @if (Shipment.DeliveredUtc is { } delivered)
+        {
+            <div>
+                <dt><Icon Name="check" Size="15" /> Delivered on</dt>
+                <dd>@Time.DateTimeText(delivered)</dd>
+            </div>
+        }
+        <div>
+            <dt><Icon Name="map-pin" Size="15" /> Last recorded location</dt>
+            <dd>@(LatestLocation ?? "Not yet recorded")</dd>
+        </div>
+        <div>
+            <dt><Icon Name="clock" Size="15" /> Last updated</dt>
+            <dd>
+                <time datetime="@Shipment.LastUpdatedUtc.ToString("O")">@Time.DateTimeText(Shipment.LastUpdatedUtc)</time>
+                <small>@TrackingTimeFormatter.Relative(Shipment.LastUpdatedUtc, DateTime.UtcNow)</small>
+            </dd>
+        </div>
+    </dl>
+
+    <div class="track-summary-foot">
+        <div class="track-live is-@LiveCss">
+            <span class="track-live-dot" aria-hidden="true"></span>
+            <Icon Name="@(LiveCss == "live" ? "live" : LiveCss == "final" ? "check" : LiveCss == "connecting" ? "refresh" : "offline")" Size="16" />
+            <span>@LiveText</span>
+        </div>
+        <button type="button" class="track-btn-ghost" @onclick="OnRefresh" disabled="@Refreshing">
+            <Icon Name="refresh" Size="16" Class="@(Refreshing ? "spin" : null)" /> @(Refreshing ? "Refreshing…" : "Refresh")
+        </button>
+    </div>
+</section>

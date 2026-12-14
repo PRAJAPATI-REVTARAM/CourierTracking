@@ -1,0 +1,11 @@
+@page "/access-denied"
+@attribute [AllowAnonymous]
+<PageTitle>Access restricted | CourierTracking</PageTitle>
+<div class="card access-card">
+    <h1>Access restricted</h1>
+    <p>Your role does not include this page. If you need it, ask an administrator to review your access.</p>
+    <AuthorizeView>
+        <Authorized><a class="btn" href="/admin/shipments">Go to shipments</a></Authorized>
+        <NotAuthorized><a class="btn" href="/login">Sign in</a></NotAuthorized>
+    </AuthorizeView>
+</div>

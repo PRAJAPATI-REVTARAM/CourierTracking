@@ -1,0 +1,147 @@
+@page "/admin/shipments"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff,DeliveryAgent")]
+<PageTitle>Shipments | CourierTracking</PageTitle>
+
+<PageHeader Title="@Heading" Subtitle="@SubHeading" Crumbs="@([("Workspace", "/admin/shipments"), ("Shipments", null)])">
+    <Actions>
+        <button type="button" class="btn btn-ghost" @onclick="() => ExportAsync(false)" disabled="@(exporting || total == 0)"><Icon Name="download" Size="16" /> Export CSV</button>
+        @if (canCreate) { <a class="btn btn-primary" href="/admin/new"><Icon Name="plus" Size="16" /> New shipment</a> }
+    </Actions>
+</PageHeader>
+
+<section class="panel filters @(showMoreFilters ? "expanded" : "")" aria-label="Filters">
+    <div class="filter-grid">
+        <label class="span-2">Search
+            <span class="input-icon"><Icon Name="search" Size="16" />
+                <input type="search" placeholder="Tracking number, name, mobile, city or reference" @bind="search" @bind:event="oninput" @bind:after="SearchChanged" maxlength="100" />
+            </span>
+        </label>
+        <label>Status
+            <select @bind="status" @bind:after="FiltersChanged">
+                <option value="">All statuses</option>
+                @foreach (var s in Enum.GetNames<ShipmentStatus>()) { <option value="@s">@PortalText.Status(s)</option> }
+            </select>
+        </label>
+        <label>Service
+            <select @bind="service" @bind:after="FiltersChanged">
+                <option value="">All services</option>
+                @foreach (var s in Enum.GetNames<ServiceType>()) { <option value="@s">@PortalText.Service(s)</option> }
+            </select>
+        </label>
+        @if (isAdmin && branches.Count > 0)
+        {
+            <label>Branch
+                <select @bind="branchId" @bind:after="FiltersChanged">
+                    <option value="">All branches</option>
+                    @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                </select>
+            </label>
+        }
+        <DateRangePicker Label="Booked" From="from" To="to" Today="Time.Today" OnChange="RangeChanged" />
+        <label class="check-field"><input type="checkbox" @bind="delayed" @bind:after="FiltersChanged" /> Overdue only</label>
+    </div>
+    <div class="filter-foot">
+        <span>@(ActiveFilterCount == 0 ? "No filters applied" : $"{ActiveFilterCount} filter{(ActiveFilterCount == 1 ? "" : "s")} applied")</span>
+        <span class="filter-foot-actions">
+            <button type="button" class="btn btn-link filter-toggle" aria-expanded="@(showMoreFilters ? "true" : "false")" @onclick="() => showMoreFilters = !showMoreFilters">@(showMoreFilters ? "Fewer filters" : "More filters")</button>
+            <button type="button" class="btn btn-link" @onclick="ResetAsync" disabled="@(ActiveFilterCount == 0)">Reset filters</button>
+        </span>
+    </div>
+</section>
+
+<Notice Message="@problem?.Message" />
+
+<section class="panel table-panel">
+    <div class="table-toolbar">
+        @if (selected.Count > 0)
+        {
+            <div class="bulk-bar" role="status">
+                <strong>@selected.Count selected</strong>
+                <button type="button" class="btn btn-ghost btn-sm" @onclick="() => ExportAsync(true)" disabled="@exporting"><Icon Name="download" Size="15" /> Export selected</button>
+                <button type="button" class="btn btn-link btn-sm" @onclick="() => selected.Clear()">Clear selection</button>
+            </div>
+        }
+        else
+        {
+            <span class="muted">@PortalText.Number(total) shipment@(total == 1 ? "" : "s")</span>
+        }
+        <div class="toolbar-right">
+            <label class="inline-select">Rows
+                <select @bind="pageSize" @bind:after="FiltersChanged"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100">100</option></select>
+            </label>
+            <div class="dropdown" @ref="columnsMenu">
+                <button type="button" class="btn btn-ghost btn-sm" @ref="columnsButton" aria-haspopup="true" aria-expanded="@(columnsOpen ? "true" : "false")" @onclick="ToggleColumnsMenu"><Icon Name="columns" Size="15" /> Columns</button>
+                @if (columnsOpen)
+                {
+                    <div class="dropdown-menu" role="group" aria-label="Visible columns">
+                        @foreach (var c in Columns.Where(c => c.Optional))
+                        {
+                            <label class="check-field"><input type="checkbox" checked="@(!hidden.Contains(c.Key))" @onchange="e => ToggleColumn(c.Key, (bool)e.Value!)" /> @c.Title</label>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table class="table table-shipments" aria-busy="@(loading ? "true" : "false")">
+            <thead>
+                <tr>
+                    <th scope="col" class="col-check"><input type="checkbox" aria-label="Select all on this page" checked="@AllOnPageSelected" @onchange="e => SelectPage((bool)e.Value!)" disabled="@(items.Count == 0)" /></th>
+                    @foreach (var c in Columns.Where(Visible))
+                    {
+                        <th scope="col" class="@c.Css" aria-sort="@AriaSort(c.Sort)">
+                            @if (c.Sort is null) { @c.Title }
+                            else
+                            {
+                                <button type="button" class="sort-btn" @onclick="() => SortBy(c.Sort)">@c.Title <Icon Name="@SortIcon(c.Sort)" Size="13" /></button>
+                            }
+                        </th>
+                    }
+                    <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (loading && items.Count == 0)
+                {
+                    <tr><td colspan="@(VisibleCount + 2)"><Skeleton Rows="6" /></td></tr>
+                }
+                @foreach (var s in items)
+                {
+                    <tr class="@(selected.Contains(s.Id) ? "is-selected" : "")" @key="s.Id">
+                        <td class="col-check"><input type="checkbox" aria-label="@($"Select {s.TrackingNumber}")" checked="@selected.Contains(s.Id)" @onchange="e => Select(s.Id, (bool)e.Value!)" /></td>
+                        @if (Visible("tracking")) { <td class="sticky-col"><a class="mono strong" href="/admin/shipment/@s.Id">@s.TrackingNumber</a>@if (s.BranchCode is not null) { <small class="cell-sub">@s.BranchCode</small> }</td> }
+                        @if (Visible("booked")) { <td class="nowrap">@Time.Date(s.BookedUtc)<small class="cell-sub">@Time.Time(s.BookedUtc)</small></td> }
+                        @if (Visible("sender")) { <td>@s.SenderName</td> }
+                        @if (Visible("receiver")) { <td>@s.ReceiverName</td> }
+                        @if (Visible("origin")) { <td>@City(s.OriginCity)</td> }
+                        @if (Visible("destination")) { <td>@City(s.DestinationCity)</td> }
+                        @if (Visible("service")) { <td><span class="tag">@PortalText.Service(s.ServiceType)</span></td> }
+                        @if (Visible("status")) { <td><StatusBadge Status="@s.Status" Delayed="s.IsDelayed" /></td> }
+                        @if (Visible("expected")) { <td class="nowrap @(s.IsDelayed ? "text-danger" : "")">@PortalText.Date(s.ExpectedDeliveryDate)</td> }
+                        @if (Visible("staff"))
+                        {
+                            <td class="staff-cell">
+                                @if (s.PickupStaffName is null && s.DeliveryAgentName is null) { <span class="muted">Unassigned</span> }
+                                @if (s.PickupStaffName is not null) { <span title="Pickup"><Icon Name="pickup" Size="13" /> @s.PickupStaffName</span> }
+                                @if (s.DeliveryAgentName is not null) { <span title="Delivery"><Icon Name="truck" Size="13" /> @s.DeliveryAgentName</span> }
+                            </td>
+                        }
+                        <td class="col-actions">
+                            <a class="btn btn-ghost btn-sm" href="/admin/shipment/@s.Id">Open</a>
+                            <a class="icon-btn icon-btn-sm" href="/track/@Uri.EscapeDataString(s.TrackingNumber)" target="_blank" rel="noopener" title="Public tracking page" aria-label="@($"Public tracking page for {s.TrackingNumber}")"><Icon Name="external" Size="15" /></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!loading && items.Count == 0 && problem is null)
+        {
+            <EmptyState Title="No shipments match" Text="@(ActiveFilterCount > 0 ? "Try removing a filter or searching for something else." : "Shipments you can access will appear here.")">
+                @if (ActiveFilterCount > 0) { <button type="button" class="btn btn-ghost btn-sm" @onclick="ResetAsync">Reset filters</button> }
+            </EmptyState>
+        }
+    </div>
+    <Pager Page="page" PageSize="pageSize" Total="total" PageChanged="GoToPage" />
+</section>

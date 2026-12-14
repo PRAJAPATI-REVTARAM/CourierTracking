@@ -1,0 +1,23 @@
+@* Works before the interactive circuit starts too: it is a plain GET form to /track?q=..., which the
+   Track page canonicalises. Once interactive, submission is handled in-circuit. *@
+<form class="track-search @(Compact ? "track-search-compact" : null)" method="get" action="/track" role="search"
+      novalidate @onsubmit="SubmitAsync" @onsubmit:preventDefault>
+    <label class="sr-only" for="@inputId">Tracking number</label>
+    <span class="track-search-icon"><Icon Name="search" /></span>
+    <input id="@inputId" name="q" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"
+           maxlength="@CourierTracking.Domain.TrackingNumber.MaxRawInputLength"
+           placeholder="@Placeholder" @bind="text" @bind:event="oninput"
+           aria-invalid="@(error is null ? "false" : "true")" aria-describedby="@(error is null ? hintId : errorId)" />
+    <button type="submit" disabled="@Busy">
+        <span>@(Busy ? "Tracking…" : "Track shipment")</span>
+        <Icon Name="arrow-right" Size="18" />
+    </button>
+</form>
+@if (error is not null)
+{
+    <p class="track-search-error" id="@errorId" role="alert"><Icon Name="alert" Size="16" /> @error</p>
+}
+else
+{
+    <p class="track-search-hint" id="@hintId">Example: CRX2026000001 · spaces, hyphens and lower-case letters are fine.</p>
+}

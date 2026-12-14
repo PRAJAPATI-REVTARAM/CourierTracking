@@ -1,0 +1,91 @@
+@page "/admin/reports/{Kind}/print"
+@layout CourierTracking.Web.Components.Layout.PrintLayout
+@attribute [Authorize(Roles = "Admin,BranchManager")]
+@inherits ReportPageBase
+<PageTitle>@(result?.Title ?? "Report") | Print</PageTitle>
+
+<main>
+<div class="print-toolbar report-print-toolbar no-print">
+    <a class="btn btn-ghost btn-sm" href="@BackHref"><Icon Name="chevron-left" Size="15" /> Back to report</a>
+    <button type="button" class="btn btn-primary btn-sm" @onclick="Print" disabled="@(result is null)"><Icon Name="printer" Size="15" /> Print or save as PDF</button>
+</div>
+
+@if (problem is not null)
+{
+    <div class="print-message"><Notice Message="@problem.Message" /></div>
+}
+else if (result is null)
+{
+    <div class="print-message"><Skeleton Rows="6" /></div>
+}
+else
+{
+    <article class="sheet report-sheet @(result.Columns.Count > 6 ? "sheet-landscape" : null)">
+        <header class="sheet-head">
+            <div>
+                <strong>@Site.Value.CompanyName</strong>
+                <h1>@result.Title</h1>
+                <div class="report-sheet-sub">@result.Subtitle</div>
+            </div>
+            <dl>
+                <dt>Generated</dt><dd>@Time.DateTimeText(result.GeneratedUtc)</dd>
+                <dt>Rows</dt><dd>@ReportFormat.Cell(result.TotalRows.ToString(System.Globalization.CultureInfo.InvariantCulture), ReportColumnTypes.Integer)</dd>
+            </dl>
+        </header>
+        @if (result.Summary.Count > 0)
+        {
+            <dl class="report-sheet-stats">
+                @foreach (var s in result.Summary)
+                {
+                    <div><dt>@s.Label</dt><dd>@ReportFormat.Cell(s.Value, s.Type)</dd></div>
+                }
+            </dl>
+        }
+        @if (truncated)
+        {
+            <p class="report-sheet-warn">Only the first @MaxRows.ToString("#,##0") of @result.TotalRows.ToString("#,##0") rows are shown. Export to Excel or CSV for every row. The totals cover every row.</p>
+        }
+        <div class="report-sheet-scroll" tabindex="0" role="region" aria-label="Report rows">
+        <table class="sheet-table report-sheet-table">
+            <thead>
+                <tr>
+                    @foreach (var c in result.Columns) { <th scope="col" class="@(ReportFormat.IsNumeric(c.Type) ? "num" : null)">@c.Label</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr>
+                        @for (var i = 0; i < result.Columns.Count; i++)
+                        {
+                            var c = result.Columns[i];
+                            <td class="@(ReportFormat.IsNumeric(c.Type) ? "num" : null)">@ReportFormat.Cell(row[i], c.Type)</td>
+                        }
+                    </tr>
+                }
+                @if (rows.Count == 0)
+                {
+                    <tr><td colspan="@result.Columns.Count">No records match these filters.</td></tr>
+                }
+            </tbody>
+            @if (result.Totals is { } totals && rows.Count > 0)
+            {
+                <tfoot>
+                    <tr>
+                        @for (var i = 0; i < result.Columns.Count; i++)
+                        {
+                            var c = result.Columns[i];
+                            <td class="@(ReportFormat.IsNumeric(c.Type) ? "num" : null)">@(i == 0 ? totals[0] ?? "Total" : totals[i] is null ? "" : ReportFormat.Cell(totals[i], c.Type))</td>
+                        }
+                    </tr>
+                </tfoot>
+            }
+        </table>
+        </div>
+        <footer class="sheet-foot">
+            <span>@(result.Note)</span>
+            <span>Times in @result.ZoneLabel</span>
+        </footer>
+    </article>
+}
+</main>

@@ -1,0 +1,100 @@
+@page "/account/security"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff,DeliveryAgent")]
+<PageTitle>Account security | CourierTracking</PageTitle>
+
+<PageHeader Title="Account security" Subtitle="Two-step verification asks for a code from an authenticator app on your phone after your password."
+            Crumbs="@([("Workspace", "/admin/shipments"), ("Account security", null)])" />
+
+@if (RequiredQuery == "1" && status is { Enabled: false })
+{
+    <div class="callout callout-warning" role="alert"><Icon Name="shield" Size="18" /> <div><strong>Two-step verification is required for your role.</strong> Set it up below to open the workspace.</div></div>
+}
+@if (RecoveryQuery == "1" && status is { Enabled: true })
+{
+    <div class="callout callout-warning" role="status"><Icon Name="alert" Size="18" /> <div><strong>You signed in with a recovery code.</strong> That code no longer works. @status.RecoveryCodesLeft left — replace them below if you are running low, or reset your authenticator if you lost your phone.</div></div>
+}
+
+<Notice Message="@problem?.Message" />
+
+@if (status is null)
+{
+    <section class="panel"><Skeleton Rows="4" /></section>
+}
+else if (recoveryCodes is not null)
+{
+    <section class="panel mfa-panel" aria-labelledby="codes-title">
+        <h2 id="codes-title">@(justEnabled ? "Two-step verification is on" : "New recovery codes")</h2>
+        <p>Save these recovery codes somewhere safe, such as a password manager. Each code works once, if you cannot use your phone. They are not shown again.</p>
+        <ol class="recovery-codes mono" aria-label="Recovery codes">
+            @foreach (var c in recoveryCodes) { <li>@c</li> }
+        </ol>
+        <div class="form-actions">
+            <button type="button" class="btn btn-ghost" @onclick="DownloadCodesAsync"><Icon Name="download" Size="16" /> Download codes</button>
+            @if (justEnabled)
+            {
+                <form method="post" action="/auth/logout" data-enhance="false">
+                    <AntiforgeryToken />
+                    <button class="btn btn-primary" type="submit">I saved them — sign in again</button>
+                </form>
+            }
+            else
+            {
+                <button type="button" class="btn btn-primary" @onclick="DoneWithCodes">Done</button>
+            }
+        </div>
+        @if (justEnabled) { <p class="muted small">Your other sessions have ended. Sign in again with your password and a code from the app.</p> }
+    </section>
+}
+else if (!status.Enabled)
+{
+    <section class="panel mfa-panel" aria-labelledby="setup-title">
+        <div class="mfa-status"><span class="badge badge-muted"><span class="badge-dot" aria-hidden="true"></span>Off</span></div>
+        <h2 id="setup-title">Set up two-step verification</h2>
+        @if (setup is null)
+        {
+            <p>You need an authenticator app, such as Microsoft Authenticator, Google Authenticator or 1Password.</p>
+            <button type="button" class="btn btn-primary" @onclick="BeginAsync" disabled="@busy"><Icon Name="shield" Size="16" /> Set up</button>
+        }
+        else
+        {
+            <div class="mfa-setup">
+                <div class="mfa-qr" role="img" aria-label="QR code for your authenticator app">@qrSvg</div>
+                <div class="mfa-steps">
+                    <ol>
+                        <li>Open your authenticator app and add an account.</li>
+                        <li>Scan the QR code, or type this key: <code class="mfa-key">@setup.SharedKey</code></li>
+                        <li>Enter the 6-digit code the app shows.</li>
+                    </ol>
+                    <EditForm Model="this" OnSubmit="EnableAsync" FormName="mfa-enable">
+                        <label class="field">Code
+                            <input @bind="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" aria-describedby="code-help" required />
+                        </label>
+                        <small id="code-help" class="muted">The code changes every 30 seconds.</small>
+                        <div class="form-actions"><button type="submit" class="btn btn-primary" disabled="@busy">Turn on</button></div>
+                    </EditForm>
+                </div>
+            </div>
+        }
+    </section>
+}
+else
+{
+    <section class="panel mfa-panel" aria-labelledby="on-title">
+        <div class="mfa-status"><span class="badge badge-success"><span class="badge-dot" aria-hidden="true"></span>On</span></div>
+        <h2 id="on-title">Two-step verification is on</h2>
+        <p>You will be asked for a code from your authenticator app each time you sign in. Recovery codes left: <strong>@status.RecoveryCodesLeft</strong>.</p>
+        <EditForm Model="this" OnSubmit="SubmitManageAsync" FormName="mfa-manage">
+            <label class="field">Current code from your app
+                <input @bind="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required />
+            </label>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-ghost" disabled="@busy" @onclick="() => manageAction = ManageAction.Regenerate">Replace recovery codes</button>
+                @if (!status.Required)
+                {
+                    <button type="submit" class="btn btn-danger" disabled="@busy" @onclick="() => manageAction = ManageAction.Disable">Turn off</button>
+                }
+            </div>
+        </EditForm>
+        @if (status.Required) { <p class="muted small">Required for your role, so it cannot be turned off. If you lose your phone, use a recovery code or ask an administrator to reset it.</p> }
+    </section>
+}

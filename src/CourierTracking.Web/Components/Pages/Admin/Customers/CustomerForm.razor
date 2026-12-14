@@ -1,0 +1,91 @@
+@page "/admin/customers/new"
+@page "/admin/customers/{Id:guid}/edit"
+@attribute [Authorize(Roles = "Admin,BranchManager,Staff")]
+<PageTitle>@Heading | CourierTracking</PageTitle>
+
+<PageHeader Title="@Heading" Crumbs="@Crumbs">
+    <SubContent>
+        <p class="page-sub">@(IsEdit ? "Changes apply to new bookings and invoices. Existing bookings and invoices keep the details they were made with." : "An account code is issued when the account is saved.")</p>
+    </SubContent>
+    <Actions><a class="btn btn-ghost" href="@(IsEdit ? $"/admin/customers/{Id}" : "/admin/customers")">Cancel</a></Actions>
+</PageHeader>
+
+@if (loadProblem is not null)
+{
+    <Notice Message="@loadProblem.Message"><a href="/admin/customers">Back to customers</a></Notice>
+}
+else if (!ready)
+{
+    <div class="panel"><Skeleton Rows="8" /></div>
+}
+else if (IsEdit && original is not null && !original.Can.EditProfile)
+{
+    <Notice Kind="info" Message="@(original.HomeBranchId is null ? "Only administrators can change company-wide accounts." : "Only the managing branch and administrators can change this account.")"><a href="/admin/customers/@Id">Back to the account</a></Notice>
+}
+else
+{
+    <Notice Message="@problem?.Message" />
+    <form class="panel form-panel" @onsubmit="SaveAsync" @onsubmit:preventDefault novalidate>
+        <h2 class="form-title">Account</h2>
+        <div class="form-grid">
+            <fieldset class="span-2 radio-cards">
+                <legend>Customer type</legend>
+                @foreach (var (key, label, hint) in Types)
+                {
+                    <label class="radio-card @(m.Type == key ? "on" : "")">
+                        <input type="radio" name="customer-type" value="@key" checked="@(m.Type == key)" @onchange="() => m.Type = key" />
+                        <strong>@label</strong><small>@hint</small>
+                    </label>
+                }
+            </fieldset>
+            <label>@(m.Type == CustomerTypes.Business ? "Business name" : "Full name") <span class="required-mark" aria-hidden="true">*</span>
+                <input @bind="m.Name" maxlength="160" required autocomplete="off" />
+            </label>
+            @if (m.Type == CustomerTypes.Business)
+            {
+                <label>Contact person <span class="opt">optional</span><input @bind="m.ContactPerson" maxlength="120" autocomplete="off" /></label>
+            }
+            <label>Mobile <span class="required-mark" aria-hidden="true">*</span>
+                <input @bind="m.Mobile" type="tel" inputmode="tel" maxlength="20" required placeholder="+91 98100 12345" autocomplete="off" />
+                <small class="hint">One open account per mobile number.</small>
+            </label>
+            <label>Email <span class="opt">optional</span><input @bind="m.Email" type="email" maxlength="254" autocomplete="off" /></label>
+            <label>GSTIN <span class="opt">optional</span>
+                <input @bind="m.TaxId" maxlength="15" class="mono" placeholder="06AAACM1234K1Z2" autocomplete="off" />
+                <small class="hint">Printed on the account's invoices.</small>
+            </label>
+            @if (isAdmin)
+            {
+                <label>Managed by
+                    <select @bind="m.HomeBranchId">
+                        <option value="">Company-wide (all branches)</option>
+                        @foreach (var b in branches) { <option value="@b.Id">@b.Code · @b.Name</option> }
+                    </select>
+                    <small class="hint">Branch staff see their branch's accounts and company-wide accounts. Only administrators edit company-wide accounts.</small>
+                </label>
+            }
+            else if (!IsEdit)
+            {
+                <div class="readonly-field"><span>Managed by</span><strong>Your branch</strong><small class="hint">Accounts you open belong to your branch.</small></div>
+            }
+            <label class="span-2">Notes <span class="opt">optional, staff only</span><textarea rows="2" maxlength="1000" @bind="m.Notes"></textarea></label>
+        </div>
+
+        @if (!IsEdit)
+        {
+            <h3 class="form-subtitle">Default address <span class="opt">optional, used to fill the sender on bookings and printed on invoices</span></h3>
+            <div class="form-grid">
+                <label class="span-2">Address line 1<input @bind="a.AddressLine1" maxlength="200" autocomplete="off" /></label>
+                <label class="span-2">Address line 2 <span class="opt">optional</span><input @bind="a.AddressLine2" maxlength="200" autocomplete="off" /></label>
+                <div><CityPicker Label="City" @bind-CityId="a.CityId" Required="false" /></div>
+                <label>Postal code<input @bind="a.PostalCode" maxlength="12" inputmode="numeric" autocomplete="off" /></label>
+            </div>
+        }
+
+        <div class="form-actions">
+            <a class="btn btn-ghost" href="@(IsEdit ? $"/admin/customers/{Id}" : "/admin/customers")">Cancel</a>
+            <span></span>
+            <button type="submit" class="btn btn-primary" disabled="@saving">@(saving ? "Saving…" : IsEdit ? "Save changes" : "Open account")</button>
+        </div>
+    </form>
+}

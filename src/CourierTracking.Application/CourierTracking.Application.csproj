@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CourierTracking.Domain\CourierTracking.Domain.csproj" />
+    <ProjectReference Include="..\CourierTracking.Contracts\CourierTracking.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Abstractions only: hosts supply the concrete cache/logging implementations. -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageReference Include="System.Threading.RateLimiting" Version="10.0.16" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CourierTracking.UnitTests" />
+  </ItemGroup>
+
+</Project>

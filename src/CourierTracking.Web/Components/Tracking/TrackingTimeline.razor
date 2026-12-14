@@ -1,0 +1,37 @@
+
+<section class="track-card" aria-labelledby="track-history-title">
+    <div class="track-card-head">
+        <h3 id="track-history-title" class="track-card-title">Shipment history</h3>
+        @if (Events.Count > 1)
+        {
+            <button type="button" class="track-btn-ghost" @onclick="() => newestFirst = !newestFirst" aria-pressed="@(newestFirst ? "true" : "false")">
+                <Icon Name="sort" Size="16" /> @(newestFirst ? "Newest first" : "Oldest first")
+            </button>
+        }
+    </div>
+    <p class="track-card-sub">All times in @Time.ZoneLabel. Events are shown exactly as recorded by our network.</p>
+
+    <ol class="track-timeline">
+        @{ var index = 0; }
+        @foreach (var e in Ordered)
+        {
+            <li class="track-event tone-@e.Tone @(e.IsLatest ? "is-latest" : null)" style="--i:@(index++)" @key="@(e.Status + e.OccurredUtc.Ticks)">
+                <span class="track-event-icon"><Icon Name="@e.Icon" Size="18" /></span>
+                <div class="track-event-body">
+                    <div class="track-event-head">
+                        <strong>@e.Title</strong>
+                        @if (e.IsLatest) { <span class="track-chip">Latest</span> }
+                    </div>
+                    <p>@e.Description</p>
+                    <div class="track-event-meta">
+                        @if (e.Location is not null)
+                        {
+                            <span><Icon Name="map-pin" Size="14" /> @e.Location</span>
+                        }
+                        <span><Icon Name="clock" Size="14" /> <time datetime="@e.OccurredUtc.ToString("O")">@Time.DateTimeText(e.OccurredUtc)</time></span>
+                    </div>
+                </div>
+            </li>
+        }
+    </ol>
+</section>
